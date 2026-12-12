@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GoogleGenAI } from '@google/genai';
 import { z } from 'zod';
+import { fetchShjBoard, fetchShjFlightStatus } from './sharjahBoard.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -273,53 +274,11 @@ async function createApp() {
         }
       }
 
-      const ai = getAiClient();
-      const { isoDate, localTime24, readableUaeNow } = getUaeDateTimeParts();
+      const { isoDate, localTime24 } = getUaeDateTimeParts();
 
-      const prompt = [
-        `Search live flight information right now for Sharjah International Airport (IATA: SHJ, ICAO: OMSJ) ${direction} on ${isoDate} (current Sharjah UAE time: ${readableUaeNow}).`,
-        `Look up real current ${direction} at Sharjah International Airport (SHJ), including Air Arabia (G9) and partner airlines operating into/out of SHJ around ${localTime24} GST today.`,
-        `STRICT RULES:`,
-        `- Report ONLY flights and schedule/status details genuinely found in Google Search results for today.`,
-        `- NEVER invent or fabricate flights, times, or terminal details.`,
-        `- If only a subset of flights is available in live search snippets, include only those verified flights and state that honestly in summaryEn/summaryAr.`,
-        `- Return ONLY a valid JSON object (no surrounding prose) with this exact structure:`,
-        `{`,
-        `  "airportCode": "SHJ",`,
-        `  "airportNameEn": "Sharjah International Airport",`,
-        `  "direction": "${direction}",`,
-        `  "uaeLocalTime": "${localTime24} GST (${isoDate})",`,
-        `  "summaryEn": "1-2 factual sentences summarizing live SHJ ${direction} observed right now.",`,
-        `  "summaryAr": "جملتان بالعربية تلخصان حركة ${direction === 'arrivals' ? 'الوصول' : 'المغادرة'} المباشرة في مطار الشارقة الدولي الآن.",`,
-        `  "flights": [`,
-        `    {`,
-        `      "flightNumber": "e.g. G9101",`,
-        `      "airline": "Airline name",`,
-        `      "iataRouteCode": "3-letter origin or destination IATA code",`,
-        `      "cityEn": "Origin city (for arrivals) or Destination city (for departures) in English",`,
-        `      "cityAr": "City name in Arabic",`,
-        `      "scheduledTime": "HH:MM (local GST 24h or empty)",`,
-        `      "estimatedTime": "HH:MM (updated time if different or empty)",`,
-        `      "status": "One of: On Time, Landed, Delayed, Scheduled, In Air, Departed, Boarding, Cancelled, Unknown",`,
-        `      "terminalOrGate": "Terminal / Gate / Belt if reported, else empty string",`,
-        `      "notesEn": "Brief factual note (e.g. Delayed 15m) or empty string",`,
-        `      "notesAr": "ملاحظة موجزة بالعربية أو نص فارغ"`,
-        `    }`,
-        `  ]`,
-        `}`,
-      ].join('\n');
-
-      const response = await ai.models.generateContent({
-        model: GEMINI_MODEL,
-        contents: prompt,
-        config: {
-          tools: [{ googleSearch: {} }],
-        },
-      });
-
-      const parsedJson = extractJsonObject(response.text || '');
-      const validated = ShjBoardPayloadSchema.parse(parsedJson);
-      const sources = extractGroundingSources(response);
+      const liveBoard = await fetchShjBoard(direction);
+      const validated = ShjBoardPayloadSchema.parse(liveBoard);
+      const sources: GroundingSource[] = liveBoard.sources;
 
       const payload = {
         ...validated,
@@ -355,7 +314,7 @@ async function createApp() {
         );
       }
 
-      const { isoDate, readableUaeNow } = getUaeDateTimeParts();
+      const { isoDate } = getUaeDateTimeParts();
       const rawDate = String(req.query.date || '').trim();
       const targetDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : isoDate;
       const forceRefresh = req.query.force === '1';
@@ -369,49 +328,9 @@ async function createApp() {
         }
       }
 
-      const ai = getAiClient();
-
-      const prompt = [
-        `Search live flight status right now for flight ${rawFlight} on ${targetDate} (current Sharjah UAE time: ${readableUaeNow}).`,
-        `STRICT RULES:`,
-        `- Report ONLY verified flight route, times, terminal/gate, and operational status found in Google Search results.`,
-        `- NEVER invent or guess times, gates, or statuses. Use empty string "" for unknown fields and "Unknown" for status if unavailable.`,
-        `- Return ONLY a valid JSON object (no surrounding prose) matching this exact schema:`,
-        `{`,
-        `  "flightNumber": "${rawFlight}",`,
-        `  "airline": "Airline name if found",`,
-        `  "aircraft": "Aircraft model if found else empty string",`,
-        `  "originCode": "3-letter IATA departure airport code",`,
-        `  "originCityEn": "Origin city/airport in English",`,
-        `  "originCityAr": "Origin city in Arabic",`,
-        `  "destinationCode": "3-letter IATA arrival airport code",`,
-        `  "destinationCityEn": "Destination city/airport in English",`,
-        `  "destinationCityAr": "Destination city in Arabic",`,
-        `  "scheduledDeparture": "Scheduled departure time with local timezone or empty",`,
-        `  "estimatedDeparture": "Estimated/actual departure time or empty",`,
-        `  "scheduledArrival": "Scheduled arrival time with local timezone or empty",`,
-        `  "estimatedArrival": "Estimated/actual arrival time or empty",`,
-        `  "status": "One of: On Time, Landed, Delayed, Scheduled, In Air, Departed, Boarding, Cancelled, Unknown",`,
-        `  "terminal": "Arrival/departure terminal if reported else empty string",`,
-        `  "gate": "Gate if reported else empty string",`,
-        `  "baggageBelt": "Baggage claim carousel if reported else empty string",`,
-        `  "delayMinutes": null,`,
-        `  "summaryEn": "1-2 factual sentences summarizing live search findings for this flight.",`,
-        `  "summaryAr": "ملخص موجز ودقيق بالعربية لحالة هذه الرحلة حسب نتائج البحث المباشر."`,
-        `}`,
-      ].join('\n');
-
-      const response = await ai.models.generateContent({
-        model: GEMINI_MODEL,
-        contents: prompt,
-        config: {
-          tools: [{ googleSearch: {} }],
-        },
-      });
-
-      const parsedJson = extractJsonObject(response.text || '');
-      const validated = SingleFlightPayloadSchema.parse(parsedJson);
-      const sources = extractGroundingSources(response);
+      const liveFlight = await fetchShjFlightStatus(rawFlight);
+      const validated = SingleFlightPayloadSchema.parse(liveFlight);
+      const sources: GroundingSource[] = liveFlight.sources;
 
       const payload = {
         ...validated,
