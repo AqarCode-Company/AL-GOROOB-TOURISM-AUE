@@ -11,9 +11,24 @@ import {
   doc,
   getDocFromServer,
 } from 'firebase/firestore';
+import { getAnalytics } from 'firebase/analytics';
+import { getPerformance } from 'firebase/performance';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+
+// Analytics and Performance are browser-only. The Express server never imports
+// this module, and a build-time import must not throw, so initialise them only
+// when there is a window to measure.
+if (typeof window !== 'undefined') {
+  try {
+    getAnalytics(app);
+    getPerformance(app);
+  } catch (error) {
+    console.warn('Firebase Analytics/Performance init skipped:', error);
+  }
+}
+
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
 export const googleAuthProvider = new GoogleAuthProvider();
