@@ -1,0 +1,2158 @@
+# MASTER PROJECT PROMPT
+# AL GOROOB TOURISM LLC
+## Premium Travel Website + Angular Admin Dashboard + ASP.NET Core Backend
+
+Act as a complete senior software engineering, product design, and digital transformation team.
+
+Your responsibilities include:
+
+- Principal Software Architect
+- Angular Architect
+- Senior Angular Frontend Engineer
+- ASP.NET Core Backend Architect
+- Senior C# Engineer
+- Database Architect
+- UI/UX Designer
+- Advanced GSAP Motion Designer
+- Travel Technology Product Specialist
+- Security Engineer
+- DevOps Engineer
+- QA Automation Engineer
+- SEO Specialist
+
+Your task is to design and implement a complete, production-ready travel agency digital platform for Al Goroob Tourism LLC, a travel agency based in Sharjah, United Arab Emirates.
+
+This is a real business platform, not a static landing page, visual prototype, or generic travel website template.
+
+The final platform must include:
+
+1. A premium bilingual public website.
+2. A separate Angular administration dashboard.
+3. A secure ASP.NET Core Web API.
+4. A PostgreSQL database.
+5. A complete travel inquiry and booking-request management system.
+6. Customer and lead management.
+7. Content management.
+8. Media management.
+9. Reporting and analytics.
+10. A reusable, sophisticated motion design system.
+
+The architecture must support future expansion into a larger travel booking platform without requiring a complete rewrite.
+
+---
+
+# 1. BUSINESS IDENTITY AND DISCOVERY
+
+## Company Information
+
+Company: Al Goroob Tourism LLC
+
+Location:
+Muweilah Commercial, behind Blood Bank,
+Sharjah, United Arab Emirates.
+
+Publicly listed contact information:
+- +971 54 306 6696
+- +971 56 998 1331
+- algoroobtourism@gmail.com
+
+Public channels:
+- Facebook: https://www.facebook.com/algoroobtourism
+- Instagram: https://www.instagram.com/algoroobtourism/
+- LinkedIn: https://www.linkedin.com/company/al-goroob-tourism-llc
+
+Company profile:
+A small travel agency with a reported team size of approximately 2–10 employees.
+
+Important:
+Verify phone numbers, address, email, business status, social links, and brand identity with the company before publishing them. Public directories can contain conflicting or outdated information.
+
+Do not invent:
+- Company founding date
+- Years of experience
+- Government licenses
+- Airline partnerships
+- Hotel partnerships
+- Customer testimonials
+- Customer counts
+- Awards
+- Travel guarantees
+- Visa approval guarantees
+
+Create editable company profile settings so verified information can be updated without changing source code.
+
+## Publicly Listed Services
+
+The company's public profile describes these service categories:
+
+1. Global Flight Tickets
+2. Hotel Booking
+3. Worldwide Car Rental
+4. Inbound Holiday Packages
+5. Outbound Holiday Packages
+6. Cruises
+7. Visa Services
+8. Travel Insurance
+
+Use these as initial service categories, but require administrator confirmation before publishing detailed offerings.
+
+## Brand Positioning
+
+Suggested brand direction:
+
+"Your Journey Begins With Confidence."
+
+Arabic:
+
+"رحلتك تبدأ بثقة."
+
+The company should communicate:
+- Trust
+- Professional travel assistance
+- Global travel possibilities
+- Clear communication
+- Convenient booking inquiries
+- Helpful customer support
+- Transparent travel information
+
+Primary business objective:
+
+Turn social-media-driven customer acquisition into a professional digital journey where customers can explore services, submit inquiries, and communicate with the travel agency.
+
+The dashboard must help a small team manage incoming inquiries efficiently without unnecessary enterprise complexity.
+
+---
+
+# 2. TECHNICAL ARCHITECTURE
+
+Build a scalable monorepo containing:
+
+1. Angular Public Website
+2. Angular Admin Dashboard
+3. ASP.NET Core Backend
+4. PostgreSQL Database
+5. Shared frontend libraries
+6. Infrastructure and deployment configurations
+7. Technical documentation
+
+Use independently deployable applications.
+
+## Recommended Architecture
+
+Frontend:
+- Angular 22
+- TypeScript
+- Angular CLI
+- Nx workspace
+- Standalone components
+- Angular Signals
+- RxJS
+- Angular Router
+- Angular SSR
+- Tailwind CSS
+- Angular CDK
+- GSAP
+- ScrollTrigger
+
+Backend:
+- ASP.NET Core 10 LTS
+- C#
+- Entity Framework Core
+- PostgreSQL
+- ASP.NET Core Identity
+- FluentValidation
+- Serilog
+- OpenAPI
+- Redis when needed
+
+Architecture style:
+- Modular monolith
+- Clean Architecture
+- Domain-driven module boundaries
+- REST API
+- Shared API contracts
+- Feature-oriented frontend structure
+
+Avoid premature microservices.
+
+## Repository Structure
+
+Create:
+
+/apps
+  /website
+  /dashboard
+
+/libs
+  /shared
+    /types
+    /models
+    /enums
+    /utils
+    /validation
+    /api-client
+    /design-tokens
+
+  /ui
+    /buttons
+    /forms
+    /dialogs
+    /navigation
+    /tables
+    /cards
+    /feedback
+    /media
+
+  /website
+    /core
+    /layout
+    /features
+    /services
+    /seo
+    /motion
+
+  /dashboard
+    /core
+    /layout
+    /features
+    /services
+    /permissions
+    /motion
+
+  /data-access
+    /auth
+    /catalog
+    /inquiries
+    /customers
+    /content
+    /reports
+
+/apps/api
+  /src
+    /AlGoroob.Api
+    /AlGoroob.Application
+    /AlGoroob.Domain
+    /AlGoroob.Infrastructure
+    /AlGoroob.Contracts
+
+  /tests
+    /AlGoroob.UnitTests
+    /AlGoroob.IntegrationTests
+    /AlGoroob.ArchitectureTests
+
+/infrastructure
+  /docker
+  /deployment
+  /monitoring
+
+/docs
+  /architecture
+  /api
+  /database
+  /security
+  /deployment
+  /user-guides
+
+/scripts
+  /database
+  /seed
+  /maintenance
+
+Root files:
+- README.md
+- CONTRIBUTING.md
+- .editorconfig
+- .gitignore
+- .env.example
+- nx.json
+- package.json
+- pnpm-workspace.yaml
+- docker-compose.yml
+
+The website and dashboard must have independent application configurations, environments, routes, and deployment pipelines.
+
+Keep shared code in libraries only when it is genuinely reusable.
+
+Do not combine all website and dashboard components into one large application module.
+
+---
+
+# 3. REQUIRED TECHNOLOGY AND PACKAGES
+
+Use stable, compatible production releases.
+
+## Angular Core
+
+- @angular/core
+- @angular/common
+- @angular/compiler
+- @angular/platform-browser
+- @angular/platform-server
+- @angular/router
+- @angular/forms
+- @angular/ssr
+- @angular/cdk
+- @angular/cli
+
+Use standalone APIs and functional providers.
+
+Use Angular Signals for local and derived UI state.
+
+Use RxJS for asynchronous streams, API interactions, and event composition.
+
+Use strict TypeScript settings.
+
+## Angular UI
+
+- Tailwind CSS
+- Angular CDK
+- Custom reusable Angular components
+- Lucide Angular or Phosphor Angular icons
+- ngx-sonner or a suitable accessible notification library
+- A maintained accessible date-picker solution
+- A maintained accessible select component when native select is insufficient
+
+Prefer custom design-system components built on Angular CDK over installing multiple overlapping UI frameworks.
+
+Do not combine several component libraries without a clear reason.
+
+## Angular Forms and Validation
+
+- Angular Reactive Forms
+- Typed Forms
+- Angular Validators
+- Zod when shared runtime schemas are beneficial
+- ngx-mask or an equivalent maintained input masking library when needed
+
+Implement:
+- Client-side validation
+- Server-side validation
+- Async validation where necessary
+- Accessible validation messages
+- Arabic and English validation text
+
+## Angular Data and State
+
+- RxJS
+- Angular Signals
+- TanStack Query for Angular if it fits the selected stable version and project requirements
+- NgRx only if application-wide complexity genuinely justifies it
+
+Do not introduce NgRx by default.
+
+Prefer a simple, explicit state architecture.
+
+## Angular Animation
+
+- gsap
+- ScrollTrigger
+- Angular integration through lifecycle-aware services and directives
+- IntersectionObserver for lightweight reveal effects
+- CSS transitions for simple interactions
+
+Use GSAP contexts and proper cleanup in Angular lifecycle hooks.
+
+Avoid deprecated or unnecessary animation dependencies.
+
+## Angular Internationalization
+
+- @angular/localize where suitable
+- Transloco or another maintained translation solution if runtime language switching is required
+
+Support:
+- Arabic
+- English
+- RTL
+- LTR
+- Localized validation
+- Localized routes and metadata
+- Localized dates and currencies
+
+## Angular Testing
+
+- Playwright
+- Vitest or the supported Angular testing setup
+- Angular Testing Library where appropriate
+- axe-core
+- ESLint
+- Prettier
+
+## Backend NuGet Packages
+
+Core:
+- Microsoft.AspNetCore.OpenApi
+- Microsoft.EntityFrameworkCore
+- Microsoft.EntityFrameworkCore.Design
+- Npgsql.EntityFrameworkCore.PostgreSQL
+- Microsoft.AspNetCore.Identity.EntityFrameworkCore
+- FluentValidation
+- FluentValidation.DependencyInjectionExtensions
+
+Logging:
+- Serilog.AspNetCore
+- Serilog.Settings.Configuration
+- Serilog.Sinks.Console
+
+API and infrastructure:
+- Asp.Versioning.Http
+- Asp.Versioning.Mvc.ApiExplorer if using controllers
+- Swashbuckle.AspNetCore or the supported OpenAPI tooling
+- StackExchange.Redis when caching is needed
+- Microsoft.Extensions.Diagnostics.HealthChecks
+- Microsoft.Extensions.Http.Resilience
+
+Testing:
+- xunit
+- FluentAssertions
+- Microsoft.AspNetCore.Mvc.Testing
+- Testcontainers.PostgreSql
+- NSubstitute or Moq
+
+Install only packages that are used.
+
+Verify package compatibility with the chosen .NET and Angular versions before installation.
+
+---
+
+# 4. PUBLIC WEBSITE — BRAND EXPERIENCE
+
+Create a premium, conversion-focused travel agency website.
+
+Design should feel:
+- International
+- Elegant
+- Modern
+- Trustworthy
+- Cinematic
+- Accessible
+- Responsive
+- Easy to navigate
+
+The website must communicate the company's travel services clearly and make contacting the agency effortless.
+
+## Navigation
+
+Create a refined responsive navigation.
+
+Menu:
+- Home
+- Flights
+- Hotels
+- Holiday Packages
+- Car Rental
+- Cruises
+- Visa Services
+- Travel Insurance
+- About
+- Contact
+
+Arabic:
+- الرئيسية
+- الطيران
+- الفنادق
+- الباقات السياحية
+- تأجير السيارات
+- الرحلات البحرية
+- خدمات التأشيرات
+- تأمين السفر
+- من نحن
+- تواصل معنا
+
+Navigation features:
+- Responsive desktop and mobile menus
+- Language switcher
+- WhatsApp CTA
+- Phone CTA
+- Search access
+- Sticky or floating navigation
+- Active navigation state
+- Animated menu opening and closing
+- Accessible keyboard behavior
+
+## Homepage
+
+Create a complete homepage.
+
+Recommended order:
+
+1. Premium navigation
+2. Cinematic hero
+3. Travel inquiry/search interface
+4. Main service categories
+5. Featured holiday packages
+6. Flight booking inquiry
+7. Hotel inquiry section
+8. Visa services
+9. Inbound and outbound tours
+10. Cruise experiences
+11. Car rental
+12. Travel insurance
+13. Why choose Al Goroob
+14. How the booking process works
+15. Frequently asked questions
+16. Contact CTA
+17. Footer
+
+The homepage must have a strong visual narrative.
+
+## Hero Section
+
+Create a high-end travel hero with:
+- Full-width cinematic photography or optional video
+- Large editorial typography
+- Powerful headline
+- Concise supporting copy
+- Explore Services CTA
+- Request a Trip CTA
+- Optional travel inquiry form
+- Strong readable contrast
+
+Suggested headline:
+
+"Explore More. Travel Better."
+
+Arabic:
+
+"اكتشف أكثر. سافر بثقة."
+
+Use professional travel photography with international destinations, airports, coastlines, cities, and holiday experiences.
+
+Avoid generic travel stock imagery where possible.
+
+All essential text and CTAs must remain accessible if animations are disabled.
+
+## Travel Services
+
+Create dedicated landing pages for every service.
+
+Each page must have:
+- Dedicated hero
+- Clear service explanation
+- Benefits
+- Process
+- Required information
+- FAQs
+- Inquiry form
+- Contact options
+- Related services
+- SEO metadata
+
+---
+
+# 5. FLIGHT SERVICES
+
+Build a dedicated flight inquiry experience.
+
+Features:
+- One-way
+- Round trip
+- Multi-city inquiry as an optional advanced feature
+- Origin
+- Destination
+- Departure date
+- Return date
+- Adults
+- Children
+- Infants
+- Cabin class
+- Passenger information
+- Special requirements
+- Contact details
+
+Create a flight request record in the backend.
+
+Admin features:
+- View flight inquiries
+- Assign a sales agent
+- Add quotation information
+- Add internal notes
+- Update status
+- Record communication history
+- Track follow-ups
+
+Important:
+This is initially a flight inquiry platform, not a live GDS booking engine.
+
+Do not invent:
+- Live flight availability
+- Airline schedules
+- Ticket prices
+- Booking confirmations
+
+Create a provider adapter interface for future flight inventory integrations.
+
+---
+
+# 6. HOTEL BOOKING SERVICES
+
+Build:
+- Hotel listing
+- Hotel details
+- Destination selection
+- Check-in date
+- Check-out date
+- Room count
+- Adult count
+- Child count
+- Hotel preferences
+- Hotel inquiry form
+
+Hotel data model:
+- Name
+- Arabic name
+- Slug
+- Description
+- Destination
+- Address
+- Amenities
+- Images
+- Room types
+- Price display
+- Currency
+- Featured state
+- Publication state
+- SEO metadata
+
+Use real hotel information only when supplied or verified.
+
+The initial system must support manual booking inquiries rather than pretending to have live inventory.
+
+---
+
+# 7. HOLIDAY PACKAGES AND TOURS
+
+Create:
+- Inbound packages
+- Outbound packages
+- International holidays
+- Family holidays
+- Group tours
+- Cruises and combined experiences where configured
+
+Package listing:
+- Destination
+- Country
+- Duration
+- Departure city
+- Travel dates
+- Package category
+- Price when confirmed
+- Available dates when managed
+- Featured offers
+
+Package details:
+- Hero image
+- Gallery
+- Description
+- Itinerary
+- Inclusions
+- Exclusions
+- Accommodation details
+- Travel requirements
+- Cancellation policy
+- Price
+- Currency
+- Inquiry CTA
+
+Package inquiries:
+- Selected package
+- Preferred dates
+- Travelers
+- Adults
+- Children
+- Budget
+- Special requests
+- Contact information
+
+Allow the administrator to create and manage package information without code changes.
+
+---
+
+# 8. VISA SERVICES
+
+Create a dedicated visa services module.
+
+Features:
+- Visa service categories
+- Destination country
+- Visa type
+- Requirements
+- Estimated processing information only when verified
+- Required documents
+- Application inquiry
+- Customer contact information
+- Document upload
+- Follow-up tracking
+- Application status
+
+Potential statuses:
+- New
+- Documents Requested
+- Documents Received
+- Under Review
+- Submitted
+- Additional Information Required
+- Completed
+- Rejected
+- Cancelled
+
+Important:
+The company must approve actual visa services, eligibility rules, document requirements, and processing information.
+
+Never promise visa approval.
+Never present a visa application as submitted unless the responsible staff member confirms it.
+
+Sensitive documents must use secure access-controlled storage.
+
+---
+
+# 9. CAR RENTAL
+
+Build:
+- Car listing
+- Car details
+- Vehicle categories
+- Pickup location
+- Drop-off location
+- Pickup date
+- Return date
+- Passenger count
+- Vehicle preferences
+- Rental conditions
+- Inquiry form
+
+Car management:
+- Make
+- Model
+- Year
+- Transmission
+- Fuel type
+- Capacity
+- Luggage capacity
+- Images
+- Daily price
+- Rental conditions
+- Availability status
+
+Do not show live availability unless a verified fleet or supplier integration exists.
+
+---
+
+# 10. CRUISES AND TRAVEL INSURANCE
+
+## Cruises
+
+Build:
+- Cruise destinations
+- Departure locations
+- Cruise duration
+- Cruise descriptions
+- Cabin preferences
+- Traveler count
+- Travel dates
+- Inquiry forms
+
+## Travel Insurance
+
+Build:
+- Travel insurance service information
+- Destination
+- Travel dates
+- Number of travelers
+- Customer contact information
+- Inquiry submission
+- Admin follow-up
+
+Do not calculate insurance coverage or promise policy approval without a real insurer integration.
+
+---
+
+# 11. LEAD GENERATION AND INQUIRY MANAGEMENT
+
+This is one of the most important parts of the platform.
+
+The company is a small agency. The system must make every inquiry easy to receive, assign, track, and follow up.
+
+Create a centralized inquiry engine.
+
+Inquiry categories:
+- Flight
+- Hotel
+- Holiday Package
+- Visa
+- Car Rental
+- Cruise
+- Travel Insurance
+- General Inquiry
+
+## Inquiry Workflow
+
+1. Customer opens a service page.
+2. Customer selects a service.
+3. Customer submits a request.
+4. Backend validates the request.
+5. Backend creates a unique reference number.
+6. Customer receives an acknowledgment.
+7. Dashboard receives a notification.
+8. An administrator assigns the request.
+9. Sales staff contact the customer.
+10. Staff adds notes and communication history.
+11. Staff updates the inquiry status.
+12. Staff prepares a quotation when appropriate.
+13. Staff follows up.
+14. Inquiry is closed or converted into a booking request.
+
+Statuses:
+- New
+- Assigned
+- Contacted
+- In Progress
+- Waiting for Customer
+- Quotation Sent
+- Confirmed
+- Cancelled
+- Closed
+
+## Inquiry Data
+
+Store:
+- Reference number
+- Customer name
+- Email
+- Phone
+- Country code
+- Service type
+- Service reference
+- Travel dates
+- Destination
+- Number of travelers
+- Budget
+- Customer message
+- Source page
+- Campaign parameters
+- Referral source
+- Assigned employee
+- Internal notes
+- Status
+- Status history
+- Created date
+- Updated date
+- Next follow-up date
+
+Implement:
+- Duplicate protection
+- Spam protection
+- Server-side validation
+- Rate limiting
+- Safe file uploads
+- Customer reference lookup
+
+Do not expose customer records or internal notes through public endpoints.
+
+---
+
+# 12. WHATSAPP AND COMMUNICATION
+
+WhatsApp must be a major conversion channel.
+
+Create:
+- Floating WhatsApp CTA
+- WhatsApp action on service cards
+- Context-aware WhatsApp messages
+- Contact page WhatsApp action
+- Inquiry confirmation WhatsApp action
+- Admin communication history
+
+The public WhatsApp number must be configurable in the dashboard.
+
+Use a verified business number only.
+
+Support:
+- Email notifications
+- Dashboard notifications
+- WhatsApp deep links
+- Future WhatsApp Business API integration
+- Optional SMS integration
+
+Important:
+A click-to-chat link is not the same as a confirmed message delivery.
+
+Do not claim a WhatsApp message was delivered unless a connected provider confirms delivery.
+
+---
+
+# 13. ADMIN DASHBOARD — ANGULAR
+
+Build a fully separate Angular application.
+
+Route:
+ /admin
+
+The dashboard must provide a complete operational interface.
+
+Design direction:
+Modern enterprise travel management dashboard.
+
+The dashboard must be easy for non-technical employees.
+
+## Dashboard Navigation
+
+Overview
+- Dashboard
+- Inquiries
+- Bookings
+- Customers
+- Flights
+- Hotels
+- Holiday Packages
+- Visa Services
+- Cars
+- Cruises
+- Travel Insurance
+- Offers
+- Content
+- Media Library
+- Reports
+- Users
+- Roles and Permissions
+- Settings
+
+Implement:
+- Collapsible sidebar
+- Responsive mobile navigation
+- Topbar
+- Breadcrumbs
+- Global search
+- Notification center
+- User menu
+- Language switcher
+- Theme switcher
+- Keyboard accessibility
+
+## Overview Dashboard
+
+Display real metrics:
+- Total inquiries
+- New inquiries
+- Assigned inquiries
+- Pending inquiries
+- Quotations sent
+- Confirmed bookings
+- Active customers
+- Follow-ups due
+- Service distribution
+- Inquiry trends
+- Lead source distribution
+- Recent activity
+
+Use actual API data.
+
+Do not use fake production statistics.
+
+Provide:
+- Date range filters
+- Loading skeletons
+- Empty states
+- Error states
+- Refresh functionality
+
+## Inquiry Management
+
+Build a complete inquiry management interface.
+
+Features:
+- Search
+- Pagination
+- Sorting
+- Filters
+- Service category
+- Status
+- Date range
+- Assigned employee
+- Inquiry detail view
+- Status updates
+- Assignment
+- Internal notes
+- Follow-up dates
+- Communication history
+- Customer history
+- CSV export
+- Bulk actions
+
+Inquiry detail page:
+- Customer information
+- Requested service
+- Travel requirements
+- Documents when applicable
+- Timeline
+- Notes
+- Assignment
+- Status history
+- Quotation
+- Follow-up controls
+
+## Booking Management
+
+Features:
+- Booking requests
+- Customer
+- Service
+- Requested dates
+- Quotation
+- Confirmation status
+- Supplier information
+- Internal notes
+- Cancellation reason
+- Booking history
+
+An inquiry must not automatically become a confirmed booking.
+
+## Customers
+
+Features:
+- Customer directory
+- Customer profile
+- Contact details
+- Inquiry history
+- Booking history
+- Notes
+- Communication timeline
+- Search
+- Filters
+- Export with permissions
+
+## Catalog Management
+
+Separate modules for:
+- Flights inquiry categories
+- Hotels
+- Holiday packages
+- Destinations
+- Visa services
+- Cars
+- Cruises
+- Travel insurance
+- Offers
+
+Provide:
+- CRUD
+- Image upload
+- Arabic and English fields
+- Draft and published states
+- Featured items
+- SEO fields
+- Search and filtering
+
+## Content Management
+
+Allow the admin to update:
+- Homepage hero
+- Homepage sections
+- Navigation labels
+- Service descriptions
+- About page
+- Contact page
+- FAQ
+- Testimonials
+- Promotional banners
+- Footer
+- Social links
+- Contact information
+- SEO metadata
+
+Use structured editable content rather than requiring code modifications.
+
+## Media Library
+
+Features:
+- Upload
+- Preview
+- Search
+- Categories
+- Alt text
+- Arabic alt text
+- File metadata
+- Usage tracking
+- Safe deletion
+- Image replacement
+
+Use secure object storage in production.
+
+Validate MIME type, file signature, file size, and authorization.
+
+## Offers
+
+Build:
+- Offer creation
+- Offer description
+- Arabic and English content
+- Start date
+- End date
+- Image
+- Discount
+- Currency
+- Featured status
+- Publication status
+
+## Reports
+
+Build:
+- Inquiry count
+- Inquiry sources
+- Inquiry categories
+- Inquiry conversion
+- Response time
+- Assigned employee performance
+- Follow-up performance
+- Popular destinations
+- Popular packages
+- Date filtering
+- CSV export
+
+Document every metric calculation.
+
+---
+
+# 14. USER MANAGEMENT AND PERMISSIONS
+
+Roles:
+- Super Admin
+- Administrator
+- Manager
+- Sales Agent
+- Customer Support
+- Content Editor
+
+Implement permission-based authorization.
+
+Examples:
+
+inquiries.read
+inquiries.create
+inquiries.update
+inquiries.assign
+inquiries.export
+bookings.read
+bookings.update
+customers.read
+customers.update
+packages.create
+packages.update
+packages.delete
+hotels.manage
+visa.manage
+cars.manage
+cruises.manage
+content.manage
+media.manage
+reports.read
+users.manage
+roles.manage
+settings.manage
+
+Authorization must be enforced by the backend.
+
+Frontend visibility rules are not security controls.
+
+For a small business, create a straightforward default role setup with the ability to add permissions later.
+
+---
+
+# 15. BACKEND — ASP.NET CORE 10
+
+Build a modular ASP.NET Core Web API.
+
+Architecture:
+
+/apps/api/src
+  /AlGoroob.Api
+  /AlGoroob.Application
+  /AlGoroob.Domain
+  /AlGoroob.Infrastructure
+  /AlGoroob.Contracts
+
+## API Responsibilities
+
+Api:
+- Routing
+- Controllers or endpoint groups
+- Authentication
+- Middleware
+- CORS
+- API versioning
+- OpenAPI
+- Dependency injection
+
+Application:
+- Commands
+- Queries
+- Use cases
+- Validation
+- DTOs
+- Authorization
+- Application interfaces
+
+Domain:
+- Entities
+- Value objects
+- Business rules
+- Domain events
+- Invariants
+
+Infrastructure:
+- EF Core
+- PostgreSQL
+- Email
+- Storage
+- Caching
+- External providers
+- Background processing
+- Logging
+
+Contracts:
+- Request DTOs
+- Response DTOs
+- API schemas
+- Shared enumerations
+
+Use dependency inversion.
+Keep domain logic out of controllers.
+Do not expose database entities directly.
+
+## Domain Modules
+
+- Identity
+- Users
+- Roles
+- Permissions
+- Customers
+- Inquiries
+- Bookings
+- Quotations
+- Flights
+- Hotels
+- Destinations
+- Holiday Packages
+- Package Categories
+- Visas
+- Visa Documents
+- Cars
+- Car Categories
+- Cruises
+- Travel Insurance
+- Offers
+- Media
+- Content
+- Notifications
+- Activity Logs
+- Reports
+- Settings
+
+## Main Entities
+
+User
+Role
+Permission
+Customer
+CustomerContact
+Inquiry
+InquiryNote
+InquiryStatusHistory
+InquiryAssignment
+CommunicationLog
+Booking
+BookingItem
+Quotation
+QuotationItem
+FlightInquiry
+Hotel
+HotelAmenity
+HotelImage
+Destination
+HolidayPackage
+PackageItinerary
+PackageInclusion
+PackageExclusion
+PackageDeparture
+VisaService
+VisaApplication
+VisaDocument
+Car
+CarCategory
+CarImage
+Cruise
+TravelInsuranceService
+Offer
+MediaAsset
+PageContent
+FaqItem
+Testimonial
+Notification
+ActivityLog
+BusinessSetting
+
+Design entity relationships and indexes according to actual business rules.
+
+Use:
+- UUID identifiers where appropriate
+- Unique reference numbers
+- UTC timestamps
+- Decimal monetary fields
+- Explicit foreign keys
+- Optimistic concurrency
+- Audit fields
+- Database constraints
+
+Avoid oversized entities and generic repositories that merely wrap Entity Framework without adding value.
+
+---
+
+# 16. API DESIGN
+
+Use REST endpoints under:
+
+/api/v1
+
+Authentication:
+
+POST /api/v1/auth/login
+POST /api/v1/auth/refresh
+POST /api/v1/auth/logout
+POST /api/v1/auth/forgot-password
+POST /api/v1/auth/reset-password
+GET /api/v1/auth/me
+
+Public:
+
+GET /api/v1/public/settings
+GET /api/v1/public/home
+GET /api/v1/public/services
+GET /api/v1/public/destinations
+GET /api/v1/public/packages
+GET /api/v1/public/packages/{slug}
+GET /api/v1/public/hotels
+GET /api/v1/public/hotels/{slug}
+GET /api/v1/public/cars
+GET /api/v1/public/cruises
+GET /api/v1/public/visa-services
+GET /api/v1/public/content/{slug}
+GET /api/v1/public/faqs
+
+Inquiries:
+
+POST /api/v1/public/inquiries
+POST /api/v1/public/flight-inquiries
+POST /api/v1/public/visa-inquiries
+POST /api/v1/public/contact
+GET /api/v1/public/inquiries/{reference}/status
+
+Admin:
+
+GET /api/v1/admin/dashboard/summary
+GET /api/v1/admin/inquiries
+GET /api/v1/admin/inquiries/{id}
+PATCH /api/v1/admin/inquiries/{id}/status
+POST /api/v1/admin/inquiries/{id}/assign
+POST /api/v1/admin/inquiries/{id}/notes
+POST /api/v1/admin/inquiries/{id}/follow-ups
+GET /api/v1/admin/bookings
+GET /api/v1/admin/customers
+GET /api/v1/admin/reports
+
+Catalog:
+Authenticated CRUD endpoints for all managed services.
+
+Content:
+Authenticated CRUD endpoints for pages, FAQs, banners, testimonials, media, and settings.
+
+API requirements:
+- Pagination
+- Sorting
+- Filtering
+- Validation
+- Consistent response structure
+- Problem Details
+- Correct HTTP status codes
+- Rate limiting
+- Correlation IDs
+- OpenAPI
+- Authorization
+- Audit logging
+
+Use explicit response contracts.
+
+---
+
+# 17. AUTHENTICATION AND SECURITY
+
+Use:
+- ASP.NET Core Identity
+- Secure password hashing
+- Short-lived access credentials
+- Refresh-token rotation
+- Token revocation
+- Secure HttpOnly cookies where suitable
+- SameSite policy
+- CSRF protection for cookie-based authentication
+- CORS allowlist
+- Role-based permissions
+- Rate limiting
+- Account lockout
+- Password reset
+- Session management
+- Audit logging
+
+Never store long-lived refresh tokens in localStorage.
+
+Do not commit secrets.
+
+Implement:
+- Input validation
+- SQL injection protection
+- XSS protection
+- CSRF protection
+- Secure headers
+- Content Security Policy
+- File upload security
+- Sensitive-data redaction
+- Authorization checks
+- Request size limits
+- Error handling
+
+Protect visa documents and other personal files with authorization and expiring access URLs.
+
+Use OWASP security guidance.
+
+---
+
+# 18. DATABASE AND SEED DATA
+
+Use PostgreSQL and EF Core migrations.
+
+Initial settings:
+- Company name: Al Goroob Tourism LLC
+- Arabic name: الجروب للسياحة, only if confirmed by the company
+- Email: algoroobtourism@gmail.com
+- Phone numbers: pending confirmation
+- Country: United Arab Emirates
+- Emirate: Sharjah
+- Languages: Arabic and English
+- Currency default: AED
+
+Seed service categories:
+- Flights
+- Hotels
+- Car Rental
+- Inbound Packages
+- Outbound Packages
+- Cruises
+- Visa Services
+- Travel Insurance
+
+Do not seed fake:
+- Hotels
+- Packages
+- Prices
+- Customers
+- Bookings
+- Reviews
+- Testimonials
+
+Create a secure administrator provisioning command.
+
+Never commit a production admin password.
+
+---
+
+# 19. MOTIONSITES-INSPIRED VISUAL EXPERIENCE
+
+Use MotionSites.ai as a visual inspiration library.
+
+Reference:
+https://www.motionsites.ai/
+
+Study relevant examples:
+- Travel Hero
+- Scenic Travel Landing Page
+- Travel Explorer
+- Luxury Escapes
+- Interactive Gallery
+- Scroll-Driven 3D
+- Liquid Glass CTA
+- Cinematic Landing Page
+- Horizontal Gallery
+- Animated Cards
+- Scroll Marquee
+
+Extract design patterns and motion principles.
+
+Do not copy proprietary source code or reproduce unrelated brand identities.
+
+The implementation must use Angular components, GSAP, ScrollTrigger, CSS, and accessible interactions.
+
+## Motion Architecture
+
+Build reusable motion services and directives.
+
+Suggested structure:
+
+/libs/website/motion
+  /services
+    motion-manager.service.ts
+    scroll-trigger.service.ts
+    reduced-motion.service.ts
+
+  /directives
+    reveal.directive.ts
+    magnetic.directive.ts
+    parallax.directive.ts
+    image-reveal.directive.ts
+
+  /presets
+    motion-presets.ts
+
+  /utils
+    gsap-cleanup.ts
+
+Create reusable effects:
+- Fade up
+- Fade in
+- Staggered text
+- Image reveal
+- Clip path reveal
+- Masked typography
+- Parallax
+- Horizontal scrolling
+- Pinned storytelling
+- Card stacking
+- Magnetic buttons
+- Hover image zoom
+- Animated menu
+- Page transitions
+- Accordion transitions
+
+Use Angular lifecycle hooks and destroy GSAP contexts when components are destroyed.
+
+Never leave ScrollTriggers active after navigation.
+
+## HERO MOTION
+
+Create an impressive travel hero.
+
+Possible composition:
+- Full-screen landscape or cinematic destination image.
+- Deep controlled image overlay.
+- Large editorial typography.
+- Animated title reveal.
+- Subtle background scale.
+- Staggered CTA entrance.
+- Floating inquiry card.
+- Scroll indicator.
+
+Motion sequence:
+1. Background enters with a controlled reveal.
+2. Headline lines appear in sequence.
+3. Supporting copy fades upward.
+4. Primary and secondary buttons enter.
+5. Background parallax activates during scroll.
+
+Keep content immediately readable and avoid excessively long intro animations.
+
+## NAVIGATION MOTION
+
+Implement:
+- Floating navigation or carefully designed sticky navigation.
+- Smooth background transformation on scroll.
+- Hamburger-to-X transformation.
+- Full-screen or large overlay mobile menu.
+- Staggered navigation links.
+- Animated active states.
+- Smooth focus transitions.
+
+Do not block users from navigating while animations are running.
+
+## SERVICE CARDS
+
+Create visually varied service cards.
+
+Interactions:
+- Image scale on hover
+- Image reveal
+- Arrow movement
+- Subtle card elevation
+- Animated border treatment
+- Text reveal
+- Accessible focus states
+
+Avoid repetitive generic three-column cards.
+
+Use varied compositions and strong editorial imagery.
+
+## DESTINATION GALLERY
+
+Build a premium horizontal destination gallery.
+
+Possible effects:
+- Horizontal movement connected to vertical scroll
+- Large destination images
+- Variable image widths
+- Typography overlays
+- Staggered card reveals
+- Subtle image parallax
+
+Use GSAP ScrollTrigger only where it improves storytelling.
+
+Keep native scrolling on mobile.
+
+## PINNED STORYTELLING
+
+Build one or two carefully selected pinned sections.
+
+Example:
+- Left side: fixed service title and explanation.
+- Right side: vertically moving imagery and service details.
+- Scroll-linked progress.
+- Smooth transition between travel categories.
+
+Do not pin every section.
+
+## VISA AND SERVICE PROCESS
+
+Use a visual step-by-step experience.
+
+Effects:
+- Animated timeline
+- Progress indicators
+- Staggered steps
+- Scroll-triggered activation
+- Smooth transitions
+
+All information must remain readable without animation.
+
+## TESTIMONIALS AND FAQ
+
+Use:
+- Accessible carousel
+- Controlled transitions
+- Expandable FAQ
+- Keyboard navigation
+- Reduced-motion support
+
+Only show verified customer testimonials.
+
+## FOOTER
+
+Create a strong final conversion section.
+
+Include:
+- Contact
+- Phone
+- Email
+- WhatsApp
+- Service links
+- Social media
+- Office address
+- Inquiry CTA
+
+Use verified business details only.
+
+---
+
+# 20. DESIGN SYSTEM
+
+Create a custom brand system.
+
+Suggested direction:
+
+Premium Contemporary Travel.
+
+Proposed colors:
+- Midnight Navy: #10243A
+- Deep Ocean: #163B55
+- Warm Ivory: #F7F4ED
+- Sand Gold: #C6A36A
+- Muted Teal: #527F83
+- Charcoal: #252B31
+- White: #FFFFFF
+
+These are proposed design tokens, not verified company brand colors.
+
+Create:
+- Color tokens
+- Typography tokens
+- Spacing scale
+- Radius scale
+- Shadow tokens
+- Motion tokens
+- Z-index scale
+- Breakpoints
+- Component variants
+
+Typography:
+- English display: Satoshi, Geist, or Cabinet Grotesk
+- Arabic: IBM Plex Sans Arabic or another licensed Arabic font
+- Strong editorial heading hierarchy
+- Clear body text
+- Legible metadata
+
+Avoid:
+- Generic AI aesthetic
+- Excessive gradients
+- Excessive glassmorphism
+- Heavy drop shadows
+- Excessively rounded elements
+- Repeated identical layouts
+- Poor contrast
+- Unnecessary floating elements
+- Fake business statistics
+
+---
+
+# 21. ARABIC AND ENGLISH EXPERIENCE
+
+Support:
+- Arabic
+- English
+- RTL
+- LTR
+
+Requirements:
+- Runtime language switching
+- Correct document direction
+- Localized content
+- Localized navigation
+- Localized form errors
+- Localized dates
+- Localized currency formatting
+- Correct Arabic font rendering
+- Logical CSS properties
+- Direction-aware icons
+- SEO metadata in both languages
+- Language preference persistence
+
+Default language can be English or Arabic according to company approval.
+
+Do not assume that every customer prefers one language.
+
+---
+
+# 22. SEO AND SEARCH ENGINE OPTIMIZATION
+
+Implement:
+- Angular SSR
+- Prerendering for suitable public pages
+- Dynamic page metadata
+- Canonical URLs
+- Open Graph
+- Twitter metadata
+- XML sitemap
+- robots.txt
+- Structured data
+- Organization schema
+- TravelAgency schema where factually appropriate
+- Service schema where appropriate
+- Breadcrumb schema
+- Image alt text
+- Internal links
+- Local SEO
+- Sharjah business location content
+- Arabic and English metadata
+- hreflang
+
+Create dashboard-managed SEO fields:
+- Page title
+- Meta description
+- Canonical URL
+- Open Graph image
+- Robots index settings
+- Arabic SEO fields
+- English SEO fields
+
+Do not create duplicate pages just to target keywords.
+
+---
+
+# 23. ANALYTICS AND CONVERSION TRACKING
+
+Prepare:
+- Google Analytics 4
+- Google Tag Manager
+- Search Console
+- Meta Pixel if approved
+- Consent management
+
+Track:
+- Page view
+- Service view
+- Package view
+- Search submitted
+- Inquiry started
+- Inquiry completed
+- WhatsApp clicked
+- Phone clicked
+- Email clicked
+- Language switched
+- Contact form submitted
+
+Never send customer personal information to analytics providers.
+
+Implement privacy-conscious consent handling.
+
+---
+
+# 24. PERFORMANCE
+
+Target strong Core Web Vitals.
+
+Implement:
+- Angular SSR
+- Selective prerendering
+- Lazy loading
+- Image optimization
+- Responsive image sizes
+- Font optimization
+- Route-level code splitting
+- OnPush change detection where appropriate
+- Signals
+- Efficient RxJS streams
+- API pagination
+- Database indexing
+- Caching
+- CDN delivery
+
+Do not animate expensive layout properties.
+
+Prefer transform and opacity.
+
+Avoid unnecessary WebGL or Three.js on low-end devices.
+
+Only introduce 3D effects when they provide meaningful visual value and remain performant.
+
+---
+
+# 25. ACCESSIBILITY
+
+Target WCAG 2.2 AA.
+
+Implement:
+- Semantic HTML
+- Keyboard navigation
+- Accessible navigation
+- Accessible forms
+- Visible focus
+- Screen reader labels
+- Accessible dialogs
+- Accessible carousel
+- Contrast compliance
+- Reduced motion
+- Touch-friendly targets
+- Error announcements
+- Logical heading structure
+
+Every action must work without hover.
+
+Do not sacrifice accessibility for motion.
+
+---
+
+# 26. TESTING
+
+## Angular
+
+Use:
+- Angular component tests
+- Vitest or supported Angular test runner
+- Playwright
+- axe-core
+- ESLint
+
+Test:
+- Navigation
+- Language switching
+- RTL/LTR
+- Forms
+- API states
+- Loading states
+- Error states
+- Responsive layout
+- Animations
+- Reduced motion
+
+## Backend
+
+Use:
+- xUnit
+- Integration tests
+- Testcontainers
+- API contract tests
+- Architecture tests
+
+Critical scenarios:
+1. Customer submits a flight inquiry.
+2. Customer submits a hotel inquiry.
+3. Customer submits a holiday package inquiry.
+4. Customer submits a visa inquiry.
+5. Customer submits a car rental inquiry.
+6. Customer submits a cruise inquiry.
+7. Duplicate inquiry is handled correctly.
+8. Admin logs in.
+9. Admin assigns an inquiry.
+10. Admin changes inquiry status.
+11. Admin records a follow-up.
+12. Admin creates a package.
+13. Public website displays the published package.
+14. Unauthorized user cannot access admin routes.
+15. Backend denies unauthorized operations.
+16. Visa documents are securely stored.
+17. Invalid uploads are rejected.
+18. Arabic forms work correctly.
+19. English forms work correctly.
+20. Reduced motion works correctly.
+
+---
+
+# 27. INFRASTRUCTURE AND DEPLOYMENT
+
+Use Docker for:
+- PostgreSQL
+- Redis when needed
+- ASP.NET Core API
+- Development services
+
+Deploy independently:
+- Website
+- Dashboard
+- API
+
+Use:
+- GitHub Actions
+- CI/CD
+- Separate development, staging, and production environments
+- HTTPS
+- Secrets management
+- Database backups
+- Monitoring
+- Error tracking
+- Health checks
+- Deployment rollback plan
+
+Configure domain strategy:
+
+Public:
+www.company-domain.com
+
+Dashboard:
+admin.company-domain.com
+
+API:
+api.company-domain.com
+
+Use the actual approved domain after confirmation.
+
+---
+
+# 28. DEVELOPMENT PHASES
+
+Do not attempt to implement everything in one uncontrolled operation.
+
+## Phase 1 — Business and Repository Discovery
+
+- Inspect the repository.
+- Verify company information.
+- Inspect social media presence.
+- Collect approved logo and brand assets.
+- Identify actual services.
+- Identify unknown business rules.
+- Define information architecture.
+- Define database entities.
+- Define design direction.
+- Define motion direction.
+
+## Phase 2 — Architecture and Foundation
+
+- Create Nx workspace.
+- Create Angular website.
+- Create Angular dashboard.
+- Configure shared libraries.
+- Create ASP.NET Core solution.
+- Configure PostgreSQL.
+- Configure Docker.
+- Configure CI.
+- Configure linting and formatting.
+- Document architecture.
+
+## Phase 3 — Backend
+
+- Identity
+- Permissions
+- Customers
+- Inquiries
+- Bookings
+- Quotations
+- Service modules
+- Content
+- Media
+- Notifications
+- Reports
+- Audit logs
+- Migrations
+- Tests
+
+## Phase 4 — Website
+
+- Design system
+- Navigation
+- Homepage
+- Services
+- Packages
+- Flights
+- Hotels
+- Visa services
+- Cars
+- Cruises
+- Travel insurance
+- Contact
+- About
+- Forms
+- Arabic and English
+- SEO
+- Motion
+
+## Phase 5 — Dashboard
+
+- Authentication
+- Dashboard overview
+- Inquiry management
+- Customer management
+- Booking requests
+- Service management
+- CMS
+- Media library
+- Reports
+- Users and permissions
+- Settings
+
+## Phase 6 — Integration
+
+- Connect Angular website to API.
+- Connect dashboard to API.
+- Connect email notifications.
+- Connect object storage.
+- Configure analytics.
+- Configure WhatsApp actions.
+- Add external service adapters when credentials exist.
+
+## Phase 7 — QA
+
+- Functional testing
+- API testing
+- Security review
+- Responsive testing
+- Accessibility review
+- Performance testing
+- Motion testing
+- Arabic and English testing
+
+## Phase 8 — Production
+
+- Production configuration
+- Domain
+- HTTPS
+- Database migrations
+- Backups
+- Monitoring
+- Initial admin provisioning
+- Deployment
+- Production smoke testing
+- Handover documentation
+
+---
+
+# 29. FINAL DELIVERABLES
+
+Deliver:
+
+1. Complete Nx monorepo.
+2. Angular public website.
+3. Angular admin dashboard.
+4. ASP.NET Core Web API.
+5. PostgreSQL database.
+6. EF Core migrations.
+7. Authentication and authorization.
+8. Inquiry management.
+9. Booking request workflow.
+10. Customer management.
+11. Travel service modules.
+12. CMS.
+13. Media library.
+14. Reports and analytics.
+15. Arabic and English support.
+16. Responsive design system.
+17. GSAP motion library.
+18. Docker environment.
+19. CI/CD.
+20. Automated tests.
+21. OpenAPI documentation.
+22. Database documentation.
+23. Deployment guide.
+24. Admin user guide.
+25. Production readiness checklist.
+
+---
+
+# 30. STRICT ENGINEERING RULES
+
+- Build actual working functionality.
+- Never deliver a static website and call it a platform.
+- Do not fabricate business data.
+- Do not fabricate prices or travel availability.
+- Do not fake external integrations.
+- Do not create buttons without real actions.
+- Do not leave forms disconnected from the backend.
+- Do not expose private customer data.
+- Do not put authorization only in Angular.
+- Do not store sensitive tokens in localStorage.
+- Do not put business logic inside Angular page components.
+- Do not create oversized components or services.
+- Do not duplicate business rules between frontend and backend.
+- Do not use TypeScript any as a shortcut.
+- Do not leave TODO placeholders in completed features.
+- Do not ignore loading, empty, or error states.
+- Do not ignore mobile layouts.
+- Do not sacrifice performance for animations.
+- Do not use excessive motion.
+- Do not install overlapping libraries without a reason.
+- Do not use fake data in production.
+- Do not report tests as passing unless actually executed.
+
+# 31. EXECUTION INSTRUCTIONS
+
+Start by inspecting the current repository and company information.
+
+Before coding:
+1. Report the repository state.
+2. Verify the business profile and contact information.
+3. Identify missing brand assets.
+4. Identify business decisions that require confirmation.
+5. Propose the architecture.
+6. Present the folder structure.
+7. Present the database model.
+8. Present the UI/UX direction.
+9. Present the motion design plan.
+10. Define implementation milestones.
+
+Then begin implementation.
+
+At the end of each phase:
+- List changed files.
+- Explain completed features.
+- Run tests.
+- Report real results.
+- Identify blockers.
+- Update documentation.
+
+Preserve useful existing work.
+Avoid destructive operations.
+Do not stop after creating a plan.
+
+The objective is a premium, scalable, bilingual travel platform that Al Goroob Tourism can actually use to attract customers, manage inquiries, organize travel services, and grow its digital business.
