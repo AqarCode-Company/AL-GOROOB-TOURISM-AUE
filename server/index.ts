@@ -328,7 +328,7 @@ async function createApp() {
         }
       }
 
-      const liveFlight = await fetchShjFlightStatus(rawFlight);
+      const liveFlight = await fetchShjFlightStatus(rawFlight, targetDate);
       const validated = SingleFlightPayloadSchema.parse(liveFlight);
       const sources: GroundingSource[] = liveFlight.sources;
 

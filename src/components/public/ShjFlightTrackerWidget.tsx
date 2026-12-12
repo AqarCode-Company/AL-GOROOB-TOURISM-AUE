@@ -356,10 +356,10 @@ export function ShjFlightTrackerWidget({
                     {boardErrorCode === 'MISSING_GEMINI_API_KEY'
                       ? isAr
                         ? 'يمكنك التواصل مباشرة مع فريق العمليات في الشارقة عبر واتساب أو نموذج الطلب الفوري لحجز التوصيل أو التحقق من رحلتك.'
-                        : 'You can contact our Sharjah operations desk on WhatsApp or request an airport transfer below while server live search is configured.'
+                        : 'You can contact our Sharjah operations desk on WhatsApp or request an airport transfer below.'
                       : isAr
                         ? 'يرجى إعادة المحاولة لجلب أحدث جداول مطار الشارقة المباشرة.'
-                        : 'Click retry to request fresh live SHJ flight updates from Google Search.'}
+                        : 'Click retry to reload the live board from Sharjah Airport.'}
                   </p>
                   <div className="flex flex-wrap items-center gap-2.5">
                     <Button variant="outline" size="sm" onClick={() => loadBoard(direction, true)}>

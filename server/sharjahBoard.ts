@@ -277,8 +277,57 @@ export async function fetchShjBoard(direction: ShjDirection) {
   };
 }
 
-export async function fetchShjFlightStatus(flightNumber: string) {
+function emptyFlightPayload(
+  flightNumber: string,
+  status: ShjStatus,
+  summaryEn: string,
+  summaryAr: string,
+  sources: { title: string; uri: string }[],
+) {
+  return {
+    flightNumber,
+    airline: '',
+    aircraft: '',
+    originCode: '',
+    originCityEn: '',
+    originCityAr: '',
+    destinationCode: '',
+    destinationCityEn: '',
+    destinationCityAr: '',
+    scheduledDeparture: '',
+    estimatedDeparture: '',
+    scheduledArrival: '',
+    estimatedArrival: '',
+    status,
+    terminal: '',
+    gate: '',
+    baggageBelt: '',
+    delayMinutes: null,
+    summaryEn,
+    summaryAr,
+    sources,
+  };
+}
+
+export async function fetchShjFlightStatus(flightNumber: string, requestedDate?: string) {
   const wanted = flightNumber.replace(/\s+/g, '').toUpperCase();
+  const today = uaeNow().isoDate;
+
+  // The airport publishes only today's board, so a lookup for another date has
+  // no source to answer from and says so instead of borrowing today's rows.
+  if (requestedDate && requestedDate !== today) {
+    return emptyFlightPayload(
+      flightNumber.toUpperCase(),
+      'Unknown',
+      `Sharjah Airport publishes only today's board (${today}), so there is no board data for ${requestedDate}.`,
+      `ينشر مطار الشارقة لوحة اليوم فقط (${today})، لذلك لا تتوفر بيانات عن ${requestedDate}.`,
+      [
+        { title: 'Sharjah Airport — arrivals', uri: SHJ_BOARD_URLS.arrivals },
+        { title: 'Sharjah Airport — departures', uri: SHJ_BOARD_URLS.departures },
+      ],
+    );
+  }
+
   const directions: ShjDirection[] = ['arrivals', 'departures'];
 
   // Both pages are read at once; a page that fails is simply not consulted.
@@ -327,31 +376,14 @@ export async function fetchShjFlightStatus(flightNumber: string) {
     };
   }
 
-  const { isoDate } = uaeNow();
-  return {
-    flightNumber: flightNumber.toUpperCase(),
-    airline: '',
-    aircraft: '',
-    originCode: '',
-    originCityEn: '',
-    originCityAr: '',
-    destinationCode: '',
-    destinationCityEn: '',
-    destinationCityAr: '',
-    scheduledDeparture: '',
-    estimatedDeparture: '',
-    scheduledArrival: '',
-    estimatedArrival: '',
-    status: 'Unknown' as ShjStatus,
-    terminal: '',
-    gate: '',
-    baggageBelt: '',
-    delayMinutes: null,
-    summaryEn: `${flightNumber.toUpperCase()} is not on Sharjah Airport's arrivals or departures board for ${isoDate}.`,
-    summaryAr: `لا تظهر الرحلة ${flightNumber.toUpperCase()} في لوحة الوصول أو المغادرة بمطار الشارقة بتاريخ ${isoDate}.`,
-    sources: [
+  return emptyFlightPayload(
+    flightNumber.toUpperCase(),
+    'Unknown',
+    `${flightNumber.toUpperCase()} is not on Sharjah Airport's arrivals or departures board for ${today}.`,
+    `لا تظهر الرحلة ${flightNumber.toUpperCase()} في لوحة الوصول أو المغادرة بمطار الشارقة بتاريخ ${today}.`,
+    [
       { title: 'Sharjah Airport — arrivals', uri: SHJ_BOARD_URLS.arrivals },
       { title: 'Sharjah Airport — departures', uri: SHJ_BOARD_URLS.departures },
     ],
-  };
+  );
 }
