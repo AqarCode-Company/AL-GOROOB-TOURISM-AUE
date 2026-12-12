@@ -12,8 +12,10 @@ import { BrandImage } from '../BrandImage.tsx';
 import { SiteHeader } from './SiteHeader.tsx';
 import { SiteFooter } from './SiteFooter.tsx';
 import { TravelInquiryBar } from './TravelInquiryBar.tsx';
+import { CurrencyConverterWidget } from './CurrencyConverterWidget.tsx';
 import { ShjFlightTrackerWidget } from './ShjFlightTrackerWidget.tsx';
 import { UaeVisaCalculatorWidget, type VisaQuotePrefill } from './UaeVisaCalculatorWidget.tsx';
+import { VipConciergeForm } from './VipConciergeForm.tsx';
 import { CatalogCard } from './CatalogCard.tsx';
 import { ServiceDetailModal } from './ServiceDetailModal.tsx';
 import { ServiceLandingPage } from './ServiceLandingPage.tsx';
@@ -753,10 +755,27 @@ export function PublicWebsite({
                       }
                     />
                   </MotionReveal>
+
+                  {/* Real-Time Traveler Currency Exchange Converter */}
+                  <MotionReveal>
+                    <CurrencyConverterWidget
+                      lang={lang}
+                      onUseBudgetQuote={(prefill) =>
+                        scrollToInquiry(prefill.service, '', undefined, prefill.notes)
+                      }
+                    />
+                  </MotionReveal>
                 </div>
               </section>
 
-              {/* 8. Frequently Asked Questions with AnimatedAccordion */}
+              {/* 8. Dedicated VIP Concierge Booking (Chauffeur & Luxury Desert Safari) */}
+              <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20">
+                <MotionReveal>
+                  <VipConciergeForm lang={lang} settings={settings} sourcePage="/" />
+                </MotionReveal>
+              </section>
+
+              {/* 9. Frequently Asked Questions with AnimatedAccordion */}
               <section className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-20">
                 <MotionReveal className="mb-10">
                   <p className="text-xs font-medium text-[#527F83] dark:text-[#C6A36A]">{t.faqSection.eyebrow}</p>

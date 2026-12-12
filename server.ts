@@ -96,9 +96,15 @@ interface CacheEntry<T> {
 
 const shjBoardCache = new Map<string, CacheEntry<unknown>>();
 const flightLookupCache = new Map<string, CacheEntry<unknown>>();
+const fxRatesCache = new Map<string, CacheEntry<unknown>>();
 
 const BOARD_CACHE_TTL_MS = 120_000;
 const LOOKUP_CACHE_TTL_MS = 90_000;
+const FX_CACHE_TTL_MS = 900_000;
+
+const SUPPORTED_FX_CURRENCIES = ['AED', 'USD', 'EUR', 'GBP', 'INR', 'SAR'] as const;
+const FxCurrencySchema = z.enum(SUPPORTED_FX_CURRENCIES);
+type FxCurrency = z.infer<typeof FxCurrencySchema>;
 
 function getUaeDateTimeParts() {
   const now = new Date();
@@ -417,6 +423,130 @@ async function createApp() {
 
       flightLookupCache.set(cacheKey, {
         expiresAt: Date.now() + LOOKUP_CACHE_TTL_MS,
+        data: payload,
+      });
+
+      res.json(payload);
+    } catch (err) {
+      handleApiError(err, res);
+    }
+  });
+
+  app.get('/api/fx/rates', async (req: Request, res: Response) => {
+    try {
+      const rawBase = String(req.query.base || 'AED').trim().toUpperCase();
+      const parsedBase = FxCurrencySchema.safeParse(rawBase);
+      if (!parsedBase.success) {
+        throw new ApiHttpError(
+          400,
+          'Unsupported base currency. Supported currencies: AED, USD, EUR, GBP, INR, SAR.',
+          'INVALID_CURRENCY',
+        );
+      }
+      const base: FxCurrency = parsedBase.data;
+      const forceRefresh = req.query.force === '1';
+
+      if (!forceRefresh) {
+        const cached = fxRatesCache.get(base);
+        if (cached && cached.expiresAt > Date.now()) {
+          res.json(cached.data);
+          return;
+        }
+      }
+
+      const pickSupportedRates = (rawMap: Record<string, unknown>): Record<FxCurrency, number> | null => {
+        const result = {} as Record<FxCurrency, number>;
+        for (const code of SUPPORTED_FX_CURRENCIES) {
+          const val = code === base ? 1 : Number(rawMap[code] ?? rawMap[code.toLowerCase()]);
+          if (!Number.isFinite(val) || val <= 0) {
+            return null;
+          }
+          result[code] = val;
+        }
+        return result;
+      };
+
+      let payload: {
+        base: FxCurrency;
+        rates: Record<FxCurrency, number>;
+        updatedUtc: string;
+        nextUpdateUtc: string;
+        provider: string;
+        fetchedAtIso: string;
+      } | null = null;
+
+      try {
+        const primaryRes = await fetch(`https://open.er-api.com/v6/latest/${base}`, {
+          signal: AbortSignal.timeout(8000),
+          headers: { Accept: 'application/json' },
+        });
+        if (primaryRes.ok) {
+          const json = (await primaryRes.json()) as {
+            result?: string;
+            time_last_update_utc?: string;
+            time_next_update_utc?: string;
+            rates?: Record<string, unknown>;
+          };
+          if (json.result === 'success' && json.rates) {
+            const normalized = pickSupportedRates(json.rates);
+            if (normalized) {
+              payload = {
+                base,
+                rates: normalized,
+                updatedUtc: json.time_last_update_utc || new Date().toUTCString(),
+                nextUpdateUtc: json.time_next_update_utc || '',
+                provider: 'ExchangeRate-API Open Access',
+                fetchedAtIso: new Date().toISOString(),
+              };
+            }
+          }
+        }
+      } catch {
+        // Fall through to live secondary upstream provider
+      }
+
+      if (!payload) {
+        try {
+          const lower = base.toLowerCase();
+          const secondaryRes = await fetch(
+            `https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/${lower}.min.json`,
+            {
+              signal: AbortSignal.timeout(8000),
+              headers: { Accept: 'application/json' },
+            },
+          );
+          if (secondaryRes.ok) {
+            const json = (await secondaryRes.json()) as Record<string, unknown>;
+            const rawRates = json[lower];
+            if (rawRates && typeof rawRates === 'object') {
+              const normalized = pickSupportedRates(rawRates as Record<string, unknown>);
+              if (normalized) {
+                payload = {
+                  base,
+                  rates: normalized,
+                  updatedUtc: typeof json.date === 'string' ? json.date : new Date().toUTCString(),
+                  nextUpdateUtc: '',
+                  provider: 'Fawaz Currency API',
+                  fetchedAtIso: new Date().toISOString(),
+                };
+              }
+            }
+          }
+        } catch {
+          // Fall through to 502 error
+        }
+      }
+
+      if (!payload) {
+        throw new ApiHttpError(
+          502,
+          'Unable to fetch real-time exchange rates right now. Please try again.',
+          'FX_UPSTREAM_UNAVAILABLE',
+        );
+      }
+
+      fxRatesCache.set(base, {
+        expiresAt: Date.now() + FX_CACHE_TTL_MS,
         data: payload,
       });
 

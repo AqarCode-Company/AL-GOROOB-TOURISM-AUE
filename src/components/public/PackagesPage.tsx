@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { TravelInquiryBar } from './TravelInquiryBar.tsx';
+import { CurrencyConverterWidget } from './CurrencyConverterWidget.tsx';
 import { CatalogCard } from './CatalogCard.tsx';
 import {
   AnimatedTabs,
@@ -65,6 +66,7 @@ export function PackagesPage({
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedService, setSelectedService] = useState<ServiceSlug>('holiday_package');
   const [preselectedDestination, setPreselectedDestination] = useState('');
+  const [preselectedNotes, setPreselectedNotes] = useState('');
 
   const filteredCatalog = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -80,9 +82,10 @@ export function PackagesPage({
     });
   }, [catalog, typeFilter, searchQuery]);
 
-  const scrollToInquiry = (svc: ServiceSlug, dest?: string) => {
+  const scrollToInquiry = (svc: ServiceSlug, dest?: string, notes?: string) => {
     setSelectedService(svc);
     if (dest) setPreselectedDestination(dest);
+    if (notes !== undefined) setPreselectedNotes(notes);
     document.getElementById('inquiry-builder')?.scrollIntoView({ behavior: 'smooth' });
   };
 
@@ -181,12 +184,22 @@ export function PackagesPage({
         )}
       </section>
 
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12">
+        <MotionReveal>
+          <CurrencyConverterWidget
+            lang={lang}
+            onUseBudgetQuote={(prefill) => scrollToInquiry(prefill.service, '', prefill.notes)}
+          />
+        </MotionReveal>
+      </section>
+
       <MotionReveal className="pb-16">
         <TravelInquiryBar
           lang={lang}
           settings={settings}
           selectedService={selectedService}
           preselectedDestination={preselectedDestination}
+          preselectedNotes={preselectedNotes}
           sourcePage="/packages"
           overlapHero={false}
           onSelectService={setSelectedService}

@@ -4,6 +4,7 @@ import { BrandImage } from '../BrandImage.tsx';
 import { TravelInquiryBar } from './TravelInquiryBar.tsx';
 import { ShjFlightTrackerWidget } from './ShjFlightTrackerWidget.tsx';
 import { UaeVisaCalculatorWidget, type VisaQuotePrefill } from './UaeVisaCalculatorWidget.tsx';
+import { VipConciergeForm } from './VipConciergeForm.tsx';
 import {
   AnimatedAccordion,
   Button,
@@ -216,6 +217,20 @@ export function ServiceLandingPage({
                 setPrefillNotes(prefill.notes);
                 document.getElementById('inquiry-builder')?.scrollIntoView({ behavior: 'smooth' });
               }}
+            />
+          </MotionReveal>
+        </section>
+      )}
+
+      {/* VIP Concierge Chauffeur & Private Desert Safari Brief */}
+      {(service.slug === 'worldwide-car-rental' || service.slug === 'inbound-holiday-packages') && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
+          <MotionReveal>
+            <VipConciergeForm
+              lang={lang}
+              settings={settings}
+              defaultScope={service.slug === 'worldwide-car-rental' ? 'chauffeur' : 'combined'}
+              sourcePage={`/services/${service.slug}`}
             />
           </MotionReveal>
         </section>
