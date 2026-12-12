@@ -580,12 +580,22 @@ async function createApp() {
     });
   }
 
-  app.listen(PORT, '0.0.0.0', () => {
-    console.log(`Al Goroob Tourism server listening on http://0.0.0.0:${PORT}`);
-  });
+  return app;
 }
 
-createApp().catch((err) => {
-  console.error('Failed to start server:', err);
-  process.exit(1);
-});
+const isServerless = process.env.VERCEL === '1';
+
+if (!isServerless) {
+  createApp()
+    .then((app) => {
+      app.listen(PORT, '0.0.0.0', () => {
+        console.log(`Al Goroob Tourism server listening on http://0.0.0.0:${PORT}`);
+      });
+    })
+    .catch((err) => {
+      console.error('Failed to start server:', err);
+      process.exit(1);
+    });
+}
+
+export { createApp };
