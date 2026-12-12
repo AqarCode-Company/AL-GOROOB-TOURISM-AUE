@@ -23,6 +23,9 @@ interface TravelInquiryBarProps {
   settings: BusinessSettings;
   selectedService: ServiceSlug;
   preselectedDestination?: string;
+  preselectedVisaType?: string;
+  preselectedTravelersCount?: number;
+  preselectedNotes?: string;
   sourcePage?: string;
   overlapHero?: boolean;
   onSelectService: (svc: ServiceSlug) => void;
@@ -47,6 +50,9 @@ export function TravelInquiryBar({
   settings,
   selectedService,
   preselectedDestination = '',
+  preselectedVisaType = '',
+  preselectedTravelersCount,
+  preselectedNotes = '',
   sourcePage = '/',
   overlapHero = true,
   onSelectService,
@@ -61,14 +67,14 @@ export function TravelInquiryBar({
   const [origin, setOrigin] = useState('');
   const [destination, setDestination] = useState(preselectedDestination);
   const [travelDates, setTravelDates] = useState('');
-  const [travelersCount, setTravelersCount] = useState(2);
+  const [travelersCount, setTravelersCount] = useState(preselectedTravelersCount ?? 2);
   const [budget, setBudget] = useState('');
   const [tripType, setTripType] = useState('Round trip');
   const [cabinClass, setCabinClass] = useState('Economy');
-  const [visaType, setVisaType] = useState('Tourist Visa');
+  const [visaType, setVisaType] = useState(preselectedVisaType || 'Tourist Visa');
   const [documentAttachmentName, setDocumentAttachmentName] = useState('');
   const [docError, setDocError] = useState('');
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState(preselectedNotes);
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -80,6 +86,24 @@ export function TravelInquiryBar({
       setDestination(preselectedDestination);
     }
   }, [preselectedDestination]);
+
+  useEffect(() => {
+    if (preselectedVisaType) {
+      setVisaType(preselectedVisaType);
+    }
+  }, [preselectedVisaType]);
+
+  useEffect(() => {
+    if (typeof preselectedTravelersCount === 'number' && preselectedTravelersCount >= 1) {
+      setTravelersCount(preselectedTravelersCount);
+    }
+  }, [preselectedTravelersCount]);
+
+  useEffect(() => {
+    if (preselectedNotes) {
+      setMessage(preselectedNotes);
+    }
+  }, [preselectedNotes]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setDocError('');
@@ -323,6 +347,16 @@ export function TravelInquiryBar({
                           <option value="Business Visa">{isAr ? 'تأشيرة أعمال' : 'Business Visa'}</option>
                           <option value="Family Visit">{isAr ? 'زيارة عائلية' : 'Family Visit'}</option>
                           <option value="Transit Visa">{isAr ? 'تأشيرة عبور' : 'Transit Visa'}</option>
+                          <option value="UAE Residency">{isAr ? 'إقامة الإمارات' : 'UAE Residency'}</option>
+                          {![
+                            'Tourist Visa',
+                            'Business Visa',
+                            'Family Visit',
+                            'Transit Visa',
+                            'UAE Residency',
+                          ].includes(visaType) && (
+                            <option value={visaType}>{visaType}</option>
+                          )}
                         </SelectField>
                       </FormField>
                       <FormField label={t.destination} htmlFor="inq-visa-dest">

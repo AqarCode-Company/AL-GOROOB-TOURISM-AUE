@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Menu, X } from 'lucide-react';
 import { COPY } from '../../lib/i18n.ts';
 import { Button, LanguageSwitch, MOTION_EASE, SPRING_SNAPPY, ThemeSwitch } from '../ui/index.ts';
+import { HeaderLiveWeatherBadge } from './UaeWeatherWidget.tsx';
 import type { BusinessSettings, Language, PublicPageRoute } from '../../lib/types.ts';
 
 interface SiteHeaderProps {
@@ -66,7 +67,7 @@ export function SiteHeader({
             : 'bg-[#10243A]/80 dark:bg-[#07101B]/85 backdrop-blur-sm text-white border-b border-white/10'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 lg:gap-6">
           {/* Zone 1: Single-element Brand Wordmark */}
           <button
             type="button"
@@ -110,8 +111,14 @@ export function SiteHeader({
             })}
           </nav>
 
-          {/* Zone 3: Single Primary Action (+ Mobile Hamburger) */}
-          <div className="flex items-center gap-3 shrink-0">
+          {/* Zone 3: Live UAE Weather/Time + Single Primary Action (+ Mobile Hamburger) */}
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
+            <HeaderLiveWeatherBadge
+              lang={lang}
+              onClick={() => {
+                document.getElementById('uae-weather-widget')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+            />
             <Button
               variant="gold"
               size="sm"

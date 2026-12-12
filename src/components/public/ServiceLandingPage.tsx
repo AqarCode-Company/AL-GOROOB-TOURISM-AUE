@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { ArrowRight, CheckCircle2, MessageCircle } from 'lucide-react';
 import { BrandImage } from '../BrandImage.tsx';
 import { TravelInquiryBar } from './TravelInquiryBar.tsx';
+import { ShjFlightTrackerWidget } from './ShjFlightTrackerWidget.tsx';
+import { UaeVisaCalculatorWidget, type VisaQuotePrefill } from './UaeVisaCalculatorWidget.tsx';
 import {
   AnimatedAccordion,
   Button,
@@ -63,6 +65,9 @@ export function ServiceLandingPage({
   const t = COPY[lang];
   const initialSlug = SLUG_TO_INQUIRY[service.slug] || 'general';
   const [selectedService, setSelectedService] = useState<ServiceSlug>(initialSlug);
+  const [visaPrefill, setVisaPrefill] = useState<VisaQuotePrefill | null>(null);
+  const [prefillDest, setPrefillDest] = useState('');
+  const [prefillNotes, setPrefillNotes] = useState('');
 
   const title = isAr ? service.titleAr : service.titleEn;
   const summary = isAr ? service.summaryAr : service.summaryEn;
@@ -177,12 +182,55 @@ export function ServiceLandingPage({
         </div>
       </section>
 
+      {/* UAE Visa Requirements Calculator & Status Tracker (for Visa Services) */}
+      {service.slug === 'visa-services' && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
+          <MotionReveal>
+            <UaeVisaCalculatorWidget
+              lang={lang}
+              settings={settings}
+              defaultTab="calculator"
+              onRequestVisaQuote={(prefill) => {
+                setSelectedService('visa');
+                setPrefillDest('Sharjah / UAE');
+                setVisaPrefill(prefill);
+                setPrefillNotes(prefill.notes);
+                document.getElementById('inquiry-builder')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+            />
+          </MotionReveal>
+        </section>
+      )}
+
+      {/* Live SHJ Airport Arrivals/Departures & Flight Tracker (for Global Flight Tickets) */}
+      {service.slug === 'global-flight-tickets' && (
+        <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
+          <MotionReveal>
+            <ShjFlightTrackerWidget
+              lang={lang}
+              settings={settings}
+              defaultTab="board"
+              onRequestFlightAssistance={(prefill) => {
+                setSelectedService(prefill.service);
+                setPrefillDest(prefill.destination);
+                setPrefillNotes(prefill.notes);
+                document.getElementById('inquiry-builder')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+            />
+          </MotionReveal>
+        </section>
+      )}
+
       {/* Pre-selected Inquiry Form */}
       <MotionReveal className="pb-16">
         <TravelInquiryBar
           lang={lang}
           settings={settings}
           selectedService={selectedService}
+          preselectedDestination={prefillDest}
+          preselectedVisaType={visaPrefill?.visaType}
+          preselectedTravelersCount={visaPrefill?.travelersCount}
+          preselectedNotes={prefillNotes || visaPrefill?.notes}
           sourcePage={`/services/${service.slug}`}
           overlapHero={false}
           onSelectService={setSelectedService}

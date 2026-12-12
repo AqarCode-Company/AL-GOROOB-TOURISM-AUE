@@ -2,6 +2,7 @@ import { Mail, MessageCircle, Phone } from 'lucide-react';
 import { COPY } from '../../lib/i18n.ts';
 import { buildSafeWhatsappUrl } from '../../lib/validation.ts';
 import { Button, LanguageSwitch, ThemeSwitch } from '../ui/index.ts';
+import { UaeWeatherWidget } from './UaeWeatherWidget.tsx';
 import type { BusinessSettings, Language, ServiceCategory } from '../../lib/types.ts';
 
 interface SiteFooterProps {
@@ -56,6 +57,8 @@ export function SiteFooter({
             </a>
           </div>
         </div>
+
+        <UaeWeatherWidget lang={lang} />
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-y-10 gap-x-8 py-12 text-sm">
           <div className="sm:col-span-2 lg:col-span-2 min-w-0">

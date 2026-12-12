@@ -7,12 +7,13 @@ import {
   Lock,
   MapPin,
   MessageCircle,
-  Search,
 } from 'lucide-react';
 import { BrandImage } from '../BrandImage.tsx';
 import { SiteHeader } from './SiteHeader.tsx';
 import { SiteFooter } from './SiteFooter.tsx';
 import { TravelInquiryBar } from './TravelInquiryBar.tsx';
+import { ShjFlightTrackerWidget } from './ShjFlightTrackerWidget.tsx';
+import { UaeVisaCalculatorWidget, type VisaQuotePrefill } from './UaeVisaCalculatorWidget.tsx';
 import { CatalogCard } from './CatalogCard.tsx';
 import { ServiceDetailModal } from './ServiceDetailModal.tsx';
 import { ServiceLandingPage } from './ServiceLandingPage.tsx';
@@ -35,21 +36,14 @@ import {
   SPRING_SNAPPY,
   StaggerGroup,
   StaggerItem,
-  StatusBadge,
-  TextInput,
   ThemeSwitch,
 } from '../ui/index.ts';
-import {
-  COPY,
-  formatTimestamp,
-  SERVICE_LABELS,
-} from '../../lib/i18n.ts';
+import { COPY } from '../../lib/i18n.ts';
 import {
   getBusinessSettings,
   getPublishedCatalog,
   getPublishedFaqs,
   getPublishedServices,
-  lookupPublicInquiryStatus,
 } from '../../lib/firestoreService.ts';
 import {
   DEFAULT_BUSINESS_SETTINGS,
@@ -57,12 +51,11 @@ import {
   DEFAULT_SERVICE_CATEGORIES,
   GENERATED_IMAGES,
 } from '../../lib/seedData.ts';
-import { buildSafeWhatsappUrl, REF_PATTERN } from '../../lib/validation.ts';
+import { buildSafeWhatsappUrl } from '../../lib/validation.ts';
 import type {
   BusinessSettings,
   CatalogItem,
   FaqItem,
-  InquiryPublicStatus,
   Language,
   PublicPageRoute,
   ServiceCategory,
@@ -111,14 +104,11 @@ export function PublicWebsite({
 
   const [selectedService, setSelectedService] = useState<ServiceSlug>('flight');
   const [preselectedDestination, setPreselectedDestination] = useState('');
+  const [preselectedNotes, setPreselectedNotes] = useState('');
+  const [visaPrefill, setVisaPrefill] = useState<VisaQuotePrefill | null>(null);
   const [activeServiceModal, setActiveServiceModal] = useState<ServiceCategory | null>(null);
   const [activeStoryChapter, setActiveStoryChapter] = useState(0);
   const [openFaqId, setOpenFaqId] = useState<string | null>(DEFAULT_FAQS[0]?.id ?? null);
-
-  const [lookupRef, setLookupRef] = useState('');
-  const [lookupLoading, setLookupLoading] = useState(false);
-  const [lookupResult, setLookupResult] = useState<InquiryPublicStatus | null>(null);
-  const [lookupError, setLookupError] = useState('');
   const galleryRef = useRef<HTMLDivElement>(null);
 
   const t = COPY[lang];
@@ -235,38 +225,25 @@ export function PublicWebsite({
     GENERATED_IMAGES.visaTravel,
   ];
 
-  const scrollToInquiry = (svc?: ServiceSlug, dest?: string) => {
+  const scrollToInquiry = (
+    svc?: ServiceSlug,
+    dest?: string,
+    nextVisaPrefill?: VisaQuotePrefill,
+    notes?: string,
+  ) => {
     if (svc) setSelectedService(svc);
     if (dest) setPreselectedDestination(dest);
+    if (nextVisaPrefill) {
+      setVisaPrefill(nextVisaPrefill);
+      setPreselectedNotes(nextVisaPrefill.notes);
+    } else if (notes !== undefined) {
+      setPreselectedNotes(notes);
+    }
     const el = document.getElementById('inquiry-builder');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth' });
     } else {
       onNavigatePath('/');
-    }
-  };
-
-  const handleLookup = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLookupError('');
-    setLookupResult(null);
-    const cleaned = lookupRef.trim().toUpperCase();
-    if (!REF_PATTERN.test(cleaned)) {
-      setLookupError(t.lookup.notFound);
-      return;
-    }
-    setLookupLoading(true);
-    try {
-      const result = await lookupPublicInquiryStatus(cleaned);
-      if (!result) {
-        setLookupError(t.lookup.notFound);
-      } else {
-        setLookupResult(result);
-      }
-    } catch {
-      setLookupError(t.lookup.notFound);
-    } finally {
-      setLookupLoading(false);
     }
   };
 
@@ -431,6 +408,9 @@ export function PublicWebsite({
                   settings={settings}
                   selectedService={selectedService}
                   preselectedDestination={preselectedDestination}
+                  preselectedVisaType={visaPrefill?.visaType}
+                  preselectedTravelersCount={visaPrefill?.travelersCount}
+                  preselectedNotes={preselectedNotes || visaPrefill?.notes}
                   sourcePage="/"
                   onSelectService={setSelectedService}
                 />
@@ -752,52 +732,26 @@ export function PublicWebsite({
                     </StaggerGroup>
                   </div>
 
-                  {/* Public Reference Lookup */}
+                  {/* UAE Visa Requirements Calculator & Status Tracking Hub */}
                   <MotionReveal>
-                    <div className="bg-[#10243A] dark:bg-[#112236] border border-transparent dark:border-slate-800 text-white rounded-xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                      <div className="max-w-lg">
-                        <p className="text-xs font-medium text-[#C6A36A]">{t.lookup.eyebrow}</p>
-                        <h3 className="text-2xl font-semibold mt-1">{t.lookup.title}</h3>
-                        <p className="text-xs text-white/75 mt-2">{t.lookup.privacyNote}</p>
-                      </div>
+                    <UaeVisaCalculatorWidget
+                      lang={lang}
+                      settings={settings}
+                      defaultTab="calculator"
+                      onRequestVisaQuote={(prefill) => scrollToInquiry('visa', 'Sharjah / UAE', prefill)}
+                    />
+                  </MotionReveal>
 
-                      <div className="flex-1 min-w-0 max-w-xl">
-                        <form onSubmit={handleLookup} className="flex flex-col sm:flex-row gap-3">
-                          <TextInput
-                            type="text"
-                            mono
-                            value={lookupRef}
-                            onChange={(e) => setLookupRef(e.target.value)}
-                            placeholder={t.lookup.placeholder}
-                            containerClassName="flex-1"
-                            className="bg-white! dark:bg-[#0B1726]! text-[#10243A]! dark:text-white! uppercase"
-                          />
-                          <Button type="submit" variant="gold" disabled={lookupLoading} className="h-11 px-5 shrink-0">
-                            <Search className="w-4 h-4" />
-                            <span>{t.lookup.button}</span>
-                          </Button>
-                        </form>
-
-                        {lookupError && <p className="text-xs text-amber-300 mt-2">{lookupError}</p>}
-                        {lookupResult && (
-                          <motion.div
-                            initial={{ opacity: 0, y: 6 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.22, ease: MOTION_EASE }}
-                            className="mt-3 p-3.5 rounded-lg bg-[#163B55] border border-white/15 flex flex-wrap items-center justify-between gap-3 text-xs"
-                          >
-                            <span className="font-mono font-semibold text-[#C6A36A] tabular-nums">
-                              {lookupResult.referenceNumber}
-                            </span>
-                            <span>{SERVICE_LABELS[lookupResult.serviceCategory]?.[lang]}</span>
-                            <StatusBadge status={lookupResult.status} lang={lang} className="text-white" />
-                            <span className="text-white/70 font-mono tabular-nums">
-                              {formatTimestamp(lookupResult.updatedAt, lang)}
-                            </span>
-                          </motion.div>
-                        )}
-                      </div>
-                    </div>
+                  {/* Live SHJ Airport Arrivals/Departures & Flight Status Tracker */}
+                  <MotionReveal>
+                    <ShjFlightTrackerWidget
+                      lang={lang}
+                      settings={settings}
+                      defaultTab="board"
+                      onRequestFlightAssistance={(prefill) =>
+                        scrollToInquiry(prefill.service, prefill.destination, undefined, prefill.notes)
+                      }
+                    />
                   </MotionReveal>
                 </div>
               </section>
