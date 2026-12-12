@@ -1,1 +1,145 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-navy: #10243a;
+  --color-ocean: #163b55;
+  --color-ivory: #f7f4ed;
+  --color-sand: #c6a36a;
+  --color-sand-dark: #a6844c;
+  --color-teal: #527f83;
+  --color-charcoal: #252b31;
+
+  --font-display: "Plus Jakarta Sans", "Cairo", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-body: "Plus Jakarta Sans", "IBM Plex Sans Arabic", "Cairo", system-ui, sans-serif;
+  --font-arabic: "IBM Plex Sans Arabic", "Cairo", "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --ag-scrollbar-track: #ebe5d8;
+  --ag-scrollbar-thumb: #9aa7b4;
+  --ag-scrollbar-thumb-hover: #10243a;
+  --ag-scrollbar-accent: #c6a36a;
+  color-scheme: light;
+}
+
+.dark {
+  --ag-scrollbar-track: #0b1726;
+  --ag-scrollbar-thumb: #253d59;
+  --ag-scrollbar-thumb-hover: #c6a36a;
+  --ag-scrollbar-accent: #c6a36a;
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #f7f4ed;
+    color: #252b31;
+    font-family: var(--font-body);
+    scrollbar-width: thin;
+    scrollbar-color: var(--ag-scrollbar-thumb) var(--ag-scrollbar-track);
+  }
+
+  html.dark {
+    background-color: #0b1726;
+    color: #f1f5f9;
+  }
+
+  html[dir="rtl"] {
+    font-family: var(--font-arabic);
+  }
+
+  html[dir="rtl"] h1,
+  html[dir="rtl"] h2,
+  html[dir="rtl"] h3,
+  html[dir="rtl"] h4 {
+    font-family: "Cairo", "IBM Plex Sans Arabic", system-ui, sans-serif;
+    letter-spacing: 0;
+  }
+
+  body {
+    margin: 0;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #c6a36a;
+    outline-offset: 2px;
+  }
+
+  /* Sleek Global Custom Scrollbars */
+  ::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: var(--ag-scrollbar-track);
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--ag-scrollbar-thumb);
+    border-radius: 9999px;
+    border: 2px solid var(--ag-scrollbar-track);
+    transition: background-color 150ms ease;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--ag-scrollbar-thumb-hover);
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: var(--ag-scrollbar-track);
+  }
+}
+
+/* Compact Scrollbar Utility for Tables, Carousels & Drawers */
+.scrollbar-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--ag-scrollbar-thumb) transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.scrollbar-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb {
+  background-color: var(--ag-scrollbar-thumb);
+  border-radius: 9999px;
+  border: 1px solid transparent;
+}
+
+.scrollbar-thin::-webkit-scrollbar-thumb:hover {
+  background-color: var(--ag-scrollbar-accent);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.text-balance {
+  text-wrap: balance;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

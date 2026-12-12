@@ -1,0 +1,356 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // 1. Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 2. Reusable Hardened Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidRef(ref) {
+      return ref is string && ref.size() >= 10 && ref.size() <= 32 && ref.matches('^AGT-[0-9]{8}-[A-Z0-9]{4,8}$');
+    }
+
+    function isBootstrapAdmin() {
+      return isEmailVerified() && request.auth.token.email == 'tester.halamohamed@gmail.com';
+    }
+
+    function isStaff() {
+      return isBootstrapAdmin() || (
+        isEmailVerified() &&
+        exists(/databases/$(database)/documents/staff_users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/staff_users/$(request.auth.uid)).data.active == true
+      );
+    }
+
+    function isAdminRole() {
+      return isBootstrapAdmin() || (
+        isEmailVerified() &&
+        exists(/databases/$(database)/documents/staff_users/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/staff_users/$(request.auth.uid)).data.active == true &&
+        get(/databases/$(database)/documents/staff_users/$(request.auth.uid)).data.role in ['super_admin', 'administrator', 'manager']
+      );
+    }
+
+    // 3. Entity Validation Blueprints
+    function isValidBusinessSettings(data) {
+      return data.keys().hasAll([
+          'companyNameEn', 'companyNameAr', 'email', 'primaryPhone',
+          'whatsappNumber', 'defaultLanguage', 'defaultCurrency', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'companyNameEn', 'companyNameAr', 'taglineEn', 'taglineAr',
+          'heroHeadlineEn', 'heroHeadlineAr', 'heroSupportEn', 'heroSupportAr',
+          'addressEn', 'addressAr', 'email', 'primaryPhone', 'secondaryPhone',
+          'whatsappNumber', 'phonesVerified', 'arabicNameVerified',
+          'facebookUrl', 'instagramUrl', 'linkedinUrl',
+          'defaultLanguage', 'defaultCurrency', 'aboutSummaryEn', 'aboutSummaryAr', 'updatedAt'
+        ])
+        && data.companyNameEn is string && data.companyNameEn.size() >= 2 && data.companyNameEn.size() <= 140
+        && data.companyNameAr is string && data.companyNameAr.size() >= 2 && data.companyNameAr.size() <= 140
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.primaryPhone is string && data.primaryPhone.size() <= 40
+        && data.whatsappNumber is string && data.whatsappNumber.size() <= 40
+        && data.defaultLanguage in ['en', 'ar']
+        && data.defaultCurrency is string && data.defaultCurrency.size() >= 3 && data.defaultCurrency.size() <= 10
+        && data.updatedAt == request.time;
+    }
+
+    function isValidServiceCategory(data) {
+      return data.keys().hasAll(['slug', 'titleEn', 'titleAr', 'published', 'displayOrder', 'updatedAt'])
+        && data.keys().hasOnly([
+          'slug', 'titleEn', 'titleAr', 'summaryEn', 'summaryAr',
+          'descriptionEn', 'descriptionAr', 'requiredInfoEn', 'requiredInfoAr',
+          'displayOrder', 'published', 'confirmedByAdmin', 'heroImage', 'updatedAt'
+        ])
+        && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 80 && data.slug.matches('^[a-z0-9\\-]+$')
+        && data.titleEn is string && data.titleEn.size() >= 2 && data.titleEn.size() <= 120
+        && data.titleAr is string && data.titleAr.size() >= 2 && data.titleAr.size() <= 120
+        && data.published is bool
+        && data.displayOrder is number
+        && data.updatedAt == request.time;
+    }
+
+    function isValidCatalogItem(data) {
+      return data.keys().hasAll(['itemType', 'slug', 'titleEn', 'titleAr', 'published', 'featured', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'itemType', 'slug', 'titleEn', 'titleAr', 'summaryEn', 'summaryAr',
+          'destination', 'country', 'duration', 'categoryTag', 'confirmedPrice',
+          'currency', 'imageUrl', 'featured', 'published', 'detailsEn', 'detailsAr',
+          'seoTitleEn', 'seoTitleAr', 'createdAt', 'updatedAt'
+        ])
+        && data.itemType in ['package', 'hotel', 'destination', 'car', 'cruise', 'visa', 'insurance', 'offer']
+        && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 120 && data.slug.matches('^[a-z0-9\\-]+$')
+        && data.titleEn is string && data.titleEn.size() >= 2 && data.titleEn.size() <= 180
+        && data.titleAr is string && data.titleAr.size() >= 2 && data.titleAr.size() <= 180
+        && data.published is bool
+        && data.featured is bool
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidFaqItem(data) {
+      return data.keys().hasAll(['category', 'questionEn', 'questionAr', 'answerEn', 'answerAr', 'published', 'updatedAt'])
+        && data.keys().hasOnly(['category', 'questionEn', 'questionAr', 'answerEn', 'answerAr', 'displayOrder', 'published', 'updatedAt'])
+        && data.category is string && data.category.size() >= 2 && data.category.size() <= 80
+        && data.questionEn is string && data.questionEn.size() >= 4 && data.questionEn.size() <= 300
+        && data.questionAr is string && data.questionAr.size() >= 4 && data.questionAr.size() <= 300
+        && data.answerEn is string && data.answerEn.size() >= 4 && data.answerEn.size() <= 1500
+        && data.answerAr is string && data.answerAr.size() >= 4 && data.answerAr.size() <= 1500
+        && data.published is bool
+        && data.updatedAt == request.time;
+    }
+
+    function isValidMediaAsset(data) {
+      return data.keys().hasAll(['title', 'category', 'url', 'altEn', 'altAr', 'mimeType', 'createdAt'])
+        && data.keys().hasOnly(['title', 'category', 'url', 'altEn', 'altAr', 'mimeType', 'sizeBytes', 'createdAt'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 140
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 80
+        && data.url is string && data.url.size() >= 4 && data.url.size() <= 500
+        && data.altEn is string && data.altEn.size() <= 240
+        && data.altAr is string && data.altAr.size() <= 240
+        && data.mimeType is string && data.mimeType.size() <= 80
+        && data.createdAt is timestamp;
+    }
+
+    function isValidInquiryShape(data) {
+      return data.keys().hasAll([
+          'referenceNumber', 'serviceCategory', 'customerName', 'email',
+          'phone', 'status', 'language', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'referenceNumber', 'serviceCategory', 'customerName', 'email',
+          'countryCode', 'phone', 'destination', 'origin', 'travelDates',
+          'travelersCount', 'budget', 'message', 'sourcePage', 'language',
+          'tripType', 'cabinClass', 'visaType', 'documentAttachmentName',
+          'status', 'assignedToUid', 'assignedToName', 'nextFollowUpDate',
+          'quotationAmount', 'quotationCurrency', 'quotationNotes',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidRef(data.referenceNumber)
+        && data.serviceCategory in ['flight', 'hotel', 'holiday_package', 'visa', 'car_rental', 'cruise', 'travel_insurance', 'general']
+        && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 140
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.phone is string && data.phone.size() >= 5 && data.phone.size() <= 32
+        && data.status in ['new', 'assigned', 'contacted', 'in_progress', 'waiting_for_customer', 'quotation_sent', 'confirmed', 'cancelled', 'closed']
+        && data.language in ['en', 'ar']
+        && (!('message' in data) || (data.message is string && data.message.size() <= 2500))
+        && (!('destination' in data) || (data.destination is string && data.destination.size() <= 160))
+        && (!('origin' in data) || (data.origin is string && data.origin.size() <= 160))
+        && (!('travelDates' in data) || (data.travelDates is string && data.travelDates.size() <= 120))
+        && (!('assignedToUid' in data) || (data.assignedToUid is string && data.assignedToUid.size() <= 128))
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidPublicStatus(data) {
+      return data.keys().hasAll(['referenceNumber', 'serviceCategory', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['referenceNumber', 'serviceCategory', 'status', 'createdAt', 'updatedAt'])
+        && isValidRef(data.referenceNumber)
+        && data.serviceCategory in ['flight', 'hotel', 'holiday_package', 'visa', 'car_rental', 'cruise', 'travel_insurance', 'general']
+        && data.status in ['new', 'assigned', 'contacted', 'in_progress', 'waiting_for_customer', 'quotation_sent', 'confirmed', 'cancelled', 'closed']
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidInquiryNote(data) {
+      return data.keys().hasAll(['authorUid', 'authorName', 'noteType', 'channel', 'content', 'createdAt'])
+        && data.keys().hasOnly(['authorUid', 'authorName', 'noteType', 'channel', 'content', 'createdAt'])
+        && data.authorUid == request.auth.uid
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 140
+        && data.noteType in ['internal', 'communication', 'status_change']
+        && data.channel in ['internal', 'phone', 'whatsapp', 'email', 'in_person']
+        && data.content is string && data.content.size() >= 1 && data.content.size() <= 2000
+        && data.createdAt == request.time;
+    }
+
+    function isValidCustomer(data) {
+      return data.keys().hasAll(['fullName', 'email', 'phone', 'preferredLanguage', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['fullName', 'email', 'countryCode', 'phone', 'preferredLanguage', 'notes', 'createdAt', 'updatedAt'])
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 140
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.phone is string && data.phone.size() >= 5 && data.phone.size() <= 32
+        && data.preferredLanguage in ['en', 'ar']
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 2000))
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidBooking(data) {
+      return data.keys().hasAll(['referenceNumber', 'inquiryId', 'customerName', 'serviceCategory', 'confirmationStatus', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'referenceNumber', 'inquiryId', 'customerName', 'serviceCategory',
+          'requestedDates', 'quotationAmount', 'currency', 'confirmationStatus',
+          'supplierInfo', 'internalNotes', 'cancellationReason', 'createdAt', 'updatedAt'
+        ])
+        && data.referenceNumber is string && data.referenceNumber.size() >= 4 && data.referenceNumber.size() <= 32
+        && data.inquiryId is string && data.inquiryId.size() >= 1 && data.inquiryId.size() <= 128
+        && data.customerName is string && data.customerName.size() >= 2 && data.customerName.size() <= 140
+        && data.serviceCategory is string && data.serviceCategory.size() >= 2 && data.serviceCategory.size() <= 60
+        && data.confirmationStatus in ['pending_confirmation', 'confirmed', 'cancelled']
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidStaffUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'role', 'active', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'role', 'active', 'createdAt', 'updatedAt'])
+        && data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128
+        && data.email is string && data.email.size() >= 3 && data.email.size() <= 160
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 140
+        && data.role in ['super_admin', 'administrator', 'manager', 'sales_agent', 'customer_support', 'content_editor']
+        && data.active is bool
+        && data.createdAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['actorUid', 'actorEmail', 'action', 'targetType', 'targetId', 'summary', 'createdAt'])
+        && data.keys().hasOnly(['actorUid', 'actorEmail', 'action', 'targetType', 'targetId', 'summary', 'createdAt'])
+        && data.actorUid == request.auth.uid
+        && data.actorEmail is string && data.actorEmail.size() >= 3 && data.actorEmail.size() <= 160
+        && data.action is string && data.action.size() >= 2 && data.action.size() <= 100
+        && data.targetType is string && data.targetType.size() >= 2 && data.targetType.size() <= 80
+        && data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 128
+        && data.summary is string && data.summary.size() >= 2 && data.summary.size() <= 500
+        && data.createdAt == request.time;
+    }
+
+    // 4. Connection Check
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // 5. Public Settings & Content (Read-Only for Public, Admin-Write)
+    match /business_settings/{settingId} {
+      allow get: if isValidId(settingId);
+      allow list: if isStaff();
+      allow create, update: if isValidId(settingId) && isValidBusinessSettings(incoming()) && isStaff();
+      allow delete: if false;
+    }
+
+    match /service_categories/{categoryId} {
+      allow get: if isValidId(categoryId) && (existing().published == true || isStaff());
+      allow list: if resource.data.published == true || isStaff();
+      allow create, update: if isValidId(categoryId) && isValidServiceCategory(incoming()) && isStaff();
+      allow delete: if isValidId(categoryId) && isAdminRole();
+    }
+
+    match /catalog_items/{itemId} {
+      allow get: if isValidId(itemId) && (existing().published == true || isStaff());
+      allow list: if resource.data.published == true || isStaff();
+      allow create: if isValidId(itemId) && isValidCatalogItem(incoming()) && incoming().createdAt == request.time && isStaff();
+      allow update: if isValidId(itemId) && isValidCatalogItem(incoming()) && incoming().createdAt == existing().createdAt && isStaff();
+      allow delete: if isValidId(itemId) && isStaff();
+    }
+
+    match /faqs/{faqId} {
+      allow get: if isValidId(faqId) && (existing().published == true || isStaff());
+      allow list: if resource.data.published == true || isStaff();
+      allow create, update: if isValidId(faqId) && isValidFaqItem(incoming()) && isStaff();
+      allow delete: if isValidId(faqId) && isStaff();
+    }
+
+    match /media_assets/{assetId} {
+      allow get: if isValidId(assetId);
+      allow list: if true;
+      allow create, update: if isValidId(assetId) && isValidMediaAsset(incoming()) && isStaff();
+      allow delete: if isValidId(assetId) && isStaff();
+    }
+
+    // 6. Inquiries (Strict PII Isolation: Public Create Only, Staff Read/Write)
+    match /inquiries/{inquiryId} {
+      allow get: if isValidId(inquiryId) && isStaff();
+      allow list: if isStaff();
+      allow create: if isValidId(inquiryId)
+        && isValidInquiryShape(incoming())
+        && incoming().createdAt == request.time
+        && incoming().status == 'new'
+        && (!('assignedToUid' in incoming()) || incoming().assignedToUid == '');
+      allow update: if isValidId(inquiryId)
+        && isStaff()
+        && isValidInquiryShape(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().referenceNumber == existing().referenceNumber;
+      allow delete: if isValidId(inquiryId) && isAdminRole();
+
+      match /notes/{noteId} {
+        allow get: if isValidId(inquiryId) && isValidId(noteId) && isStaff();
+        allow list: if isValidId(inquiryId) && isStaff();
+        allow create: if isValidId(inquiryId) && isValidId(noteId) && isStaff() && isValidInquiryNote(incoming());
+        allow update, delete: if false;
+      }
+    }
+
+    // 7. Public Reference Lookup Projection (No PII)
+    match /inquiry_status_public/{referenceNumber} {
+      allow get: if isValidRef(referenceNumber);
+      allow list: if false;
+      allow create: if isValidRef(referenceNumber)
+        && isValidPublicStatus(incoming())
+        && incoming().createdAt == request.time
+        && incoming().status == 'new';
+      allow update: if isValidRef(referenceNumber)
+        && isStaff()
+        && isValidPublicStatus(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().referenceNumber == existing().referenceNumber;
+      allow delete: if isValidRef(referenceNumber) && isAdminRole();
+    }
+
+    // 8. Customers & Bookings (Strictly Staff-Only)
+    match /customers/{customerId} {
+      allow get: if isValidId(customerId) && isStaff();
+      allow list: if isStaff();
+      allow create: if isValidId(customerId) && isStaff() && isValidCustomer(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidId(customerId) && isStaff() && isValidCustomer(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(customerId) && isAdminRole();
+    }
+
+    match /bookings/{bookingId} {
+      allow get: if isValidId(bookingId) && isStaff();
+      allow list: if isStaff();
+      allow create: if isValidId(bookingId) && isStaff() && isValidBooking(incoming()) && incoming().createdAt == request.time;
+      allow update: if isValidId(bookingId) && isStaff() && isValidBooking(incoming()) && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(bookingId) && isAdminRole();
+    }
+
+    // 9. Staff RBAC & Audit Logs
+    match /staff_users/{uid} {
+      allow get: if isValidId(uid) && (isStaff() || (isSignedIn() && request.auth.uid == uid));
+      allow list: if isStaff();
+      allow create: if isValidId(uid) && isAdminRole() && isValidStaffUser(incoming()) && incoming().uid == uid && incoming().createdAt == request.time;
+      allow update: if isValidId(uid) && isAdminRole() && isValidStaffUser(incoming()) && incoming().uid == existing().uid && incoming().createdAt == existing().createdAt;
+      allow delete: if isValidId(uid) && isAdminRole() && uid != request.auth.uid;
+    }
+
+    match /audit_logs/{logId} {
+      allow get: if isValidId(logId) && isStaff();
+      allow list: if isStaff();
+      allow create: if isValidId(logId) && isStaff() && isValidAuditLog(incoming());
+      allow update, delete: if false;
+    }
+  }
+}

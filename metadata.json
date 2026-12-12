@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "description": "",
+  "name": "Al Goroob Tourism LLC",
+  "description": "Bilingual travel agency platform, inquiry management system, and administration console for Al Goroob Tourism LLC in Sharjah, UAE.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -1,0 +1,335 @@
+{
+  "entities": {
+    "BusinessSettings": {
+      "title": "BusinessSettings",
+      "description": "Verified and pending-verification company identity, contact channels, and bilingual homepage content.",
+      "type": "object",
+      "properties": {
+        "companyNameEn": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "companyNameAr": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "taglineEn": { "type": "string", "maxLength": 200 },
+        "taglineAr": { "type": "string", "maxLength": 200 },
+        "heroHeadlineEn": { "type": "string", "maxLength": 160 },
+        "heroHeadlineAr": { "type": "string", "maxLength": 160 },
+        "heroSupportEn": { "type": "string", "maxLength": 400 },
+        "heroSupportAr": { "type": "string", "maxLength": 400 },
+        "addressEn": { "type": "string", "maxLength": 300 },
+        "addressAr": { "type": "string", "maxLength": 300 },
+        "email": { "type": "string", "maxLength": 160 },
+        "primaryPhone": { "type": "string", "maxLength": 40 },
+        "secondaryPhone": { "type": "string", "maxLength": 40 },
+        "whatsappNumber": { "type": "string", "maxLength": 40 },
+        "phonesVerified": { "type": "boolean" },
+        "arabicNameVerified": { "type": "boolean" },
+        "facebookUrl": { "type": "string", "maxLength": 260 },
+        "instagramUrl": { "type": "string", "maxLength": 260 },
+        "linkedinUrl": { "type": "string", "maxLength": 260 },
+        "defaultLanguage": { "type": "string", "enum": ["en", "ar"] },
+        "defaultCurrency": { "type": "string", "maxLength": 10 },
+        "aboutSummaryEn": { "type": "string", "maxLength": 2000 },
+        "aboutSummaryAr": { "type": "string", "maxLength": 2000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "companyNameEn",
+        "companyNameAr",
+        "email",
+        "primaryPhone",
+        "whatsappNumber",
+        "defaultLanguage",
+        "defaultCurrency",
+        "updatedAt"
+      ]
+    },
+    "ServiceCategory": {
+      "title": "ServiceCategory",
+      "description": "Core travel agency service category with bilingual copy, process steps, and SEO metadata.",
+      "type": "object",
+      "properties": {
+        "slug": { "type": "string", "pattern": "^[a-z0-9\\-]+$", "maxLength": 80 },
+        "titleEn": { "type": "string", "maxLength": 120 },
+        "titleAr": { "type": "string", "maxLength": 120 },
+        "summaryEn": { "type": "string", "maxLength": 600 },
+        "summaryAr": { "type": "string", "maxLength": 600 },
+        "descriptionEn": { "type": "string", "maxLength": 2500 },
+        "descriptionAr": { "type": "string", "maxLength": 2500 },
+        "requiredInfoEn": { "type": "string", "maxLength": 1000 },
+        "requiredInfoAr": { "type": "string", "maxLength": 1000 },
+        "displayOrder": { "type": "number" },
+        "published": { "type": "boolean" },
+        "confirmedByAdmin": { "type": "boolean" },
+        "heroImage": { "type": "string", "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["slug", "titleEn", "titleAr", "published", "displayOrder", "updatedAt"]
+    },
+    "CatalogItem": {
+      "title": "CatalogItem",
+      "description": "Admin-managed travel catalog item (package, hotel, destination, car, cruise, visa, insurance, offer).",
+      "type": "object",
+      "properties": {
+        "itemType": {
+          "type": "string",
+          "enum": ["package", "hotel", "destination", "car", "cruise", "visa", "insurance", "offer"]
+        },
+        "slug": { "type": "string", "pattern": "^[a-z0-9\\-]+$", "maxLength": 120 },
+        "titleEn": { "type": "string", "maxLength": 180 },
+        "titleAr": { "type": "string", "maxLength": 180 },
+        "summaryEn": { "type": "string", "maxLength": 1000 },
+        "summaryAr": { "type": "string", "maxLength": 1000 },
+        "destination": { "type": "string", "maxLength": 120 },
+        "country": { "type": "string", "maxLength": 100 },
+        "duration": { "type": "string", "maxLength": 80 },
+        "categoryTag": { "type": "string", "maxLength": 80 },
+        "confirmedPrice": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 10 },
+        "imageUrl": { "type": "string", "maxLength": 400 },
+        "featured": { "type": "boolean" },
+        "published": { "type": "boolean" },
+        "detailsEn": { "type": "string", "maxLength": 4000 },
+        "detailsAr": { "type": "string", "maxLength": 4000 },
+        "seoTitleEn": { "type": "string", "maxLength": 160 },
+        "seoTitleAr": { "type": "string", "maxLength": 160 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["itemType", "slug", "titleEn", "titleAr", "published", "featured", "createdAt", "updatedAt"]
+    },
+    "FaqItem": {
+      "title": "FaqItem",
+      "description": "Bilingual frequently asked question managed by admins.",
+      "type": "object",
+      "properties": {
+        "category": { "type": "string", "maxLength": 80 },
+        "questionEn": { "type": "string", "maxLength": 300 },
+        "questionAr": { "type": "string", "maxLength": 300 },
+        "answerEn": { "type": "string", "maxLength": 1500 },
+        "answerAr": { "type": "string", "maxLength": 1500 },
+        "displayOrder": { "type": "number" },
+        "published": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["category", "questionEn", "questionAr", "answerEn", "answerAr", "published", "updatedAt"]
+    },
+    "MediaAsset": {
+      "title": "MediaAsset",
+      "description": "Managed media library asset metadata with bilingual alt text.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "maxLength": 140 },
+        "category": { "type": "string", "maxLength": 80 },
+        "url": { "type": "string", "maxLength": 500 },
+        "altEn": { "type": "string", "maxLength": 240 },
+        "altAr": { "type": "string", "maxLength": 240 },
+        "mimeType": { "type": "string", "maxLength": 80 },
+        "sizeBytes": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "category", "url", "altEn", "altAr", "mimeType", "createdAt"]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Centralized travel inquiry submitted by customers and triaged by staff.",
+      "type": "object",
+      "properties": {
+        "referenceNumber": { "type": "string", "pattern": "^AGT-[0-9]{8}-[A-Z0-9]{4,8}$", "maxLength": 32 },
+        "serviceCategory": {
+          "type": "string",
+          "enum": ["flight", "hotel", "holiday_package", "visa", "car_rental", "cruise", "travel_insurance", "general"]
+        },
+        "customerName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "email": { "type": "string", "maxLength": 160 },
+        "countryCode": { "type": "string", "maxLength": 12 },
+        "phone": { "type": "string", "minLength": 5, "maxLength": 32 },
+        "destination": { "type": "string", "maxLength": 160 },
+        "origin": { "type": "string", "maxLength": 160 },
+        "travelDates": { "type": "string", "maxLength": 120 },
+        "travelersCount": { "type": "number" },
+        "budget": { "type": "string", "maxLength": 80 },
+        "message": { "type": "string", "maxLength": 2500 },
+        "sourcePage": { "type": "string", "maxLength": 120 },
+        "language": { "type": "string", "enum": ["en", "ar"] },
+        "tripType": { "type": "string", "maxLength": 40 },
+        "cabinClass": { "type": "string", "maxLength": 40 },
+        "visaType": { "type": "string", "maxLength": 80 },
+        "documentAttachmentName": { "type": "string", "maxLength": 200 },
+        "status": {
+          "type": "string",
+          "enum": ["new", "assigned", "contacted", "in_progress", "waiting_for_customer", "quotation_sent", "confirmed", "cancelled", "closed"]
+        },
+        "assignedToUid": { "type": "string", "maxLength": 128 },
+        "assignedToName": { "type": "string", "maxLength": 140 },
+        "nextFollowUpDate": { "type": "string", "maxLength": 40 },
+        "quotationAmount": { "type": "number" },
+        "quotationCurrency": { "type": "string", "maxLength": 10 },
+        "quotationNotes": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "referenceNumber",
+        "serviceCategory",
+        "customerName",
+        "email",
+        "phone",
+        "status",
+        "language",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "InquiryPublicStatus": {
+      "title": "InquiryPublicStatus",
+      "description": "Sanitized public status lookup projection without PII or internal notes.",
+      "type": "object",
+      "properties": {
+        "referenceNumber": { "type": "string", "pattern": "^AGT-[0-9]{8}-[A-Z0-9]{4,8}$", "maxLength": 32 },
+        "serviceCategory": {
+          "type": "string",
+          "enum": ["flight", "hotel", "holiday_package", "visa", "car_rental", "cruise", "travel_insurance", "general"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["new", "assigned", "contacted", "in_progress", "waiting_for_customer", "quotation_sent", "confirmed", "cancelled", "closed"]
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["referenceNumber", "serviceCategory", "status", "createdAt", "updatedAt"]
+    },
+    "InquiryNote": {
+      "title": "InquiryNote",
+      "description": "Internal staff note or customer communication log attached to an inquiry.",
+      "type": "object",
+      "properties": {
+        "authorUid": { "type": "string", "maxLength": 128 },
+        "authorName": { "type": "string", "maxLength": 140 },
+        "noteType": { "type": "string", "enum": ["internal", "communication", "status_change"] },
+        "channel": { "type": "string", "enum": ["internal", "phone", "whatsapp", "email", "in_person"] },
+        "content": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorUid", "authorName", "noteType", "channel", "content", "createdAt"]
+    },
+    "Customer": {
+      "title": "Customer",
+      "description": "CRM customer profile maintained by staff.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "email": { "type": "string", "maxLength": 160 },
+        "countryCode": { "type": "string", "maxLength": 12 },
+        "phone": { "type": "string", "maxLength": 32 },
+        "preferredLanguage": { "type": "string", "enum": ["en", "ar"] },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fullName", "email", "phone", "preferredLanguage", "createdAt", "updatedAt"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Booking request explicitly converted from an inquiry by staff.",
+      "type": "object",
+      "properties": {
+        "referenceNumber": { "type": "string", "maxLength": 32 },
+        "inquiryId": { "type": "string", "maxLength": 128 },
+        "customerName": { "type": "string", "maxLength": 140 },
+        "serviceCategory": { "type": "string", "maxLength": 60 },
+        "requestedDates": { "type": "string", "maxLength": 120 },
+        "quotationAmount": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 10 },
+        "confirmationStatus": { "type": "string", "enum": ["pending_confirmation", "confirmed", "cancelled"] },
+        "supplierInfo": { "type": "string", "maxLength": 300 },
+        "internalNotes": { "type": "string", "maxLength": 2000 },
+        "cancellationReason": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["referenceNumber", "inquiryId", "customerName", "serviceCategory", "confirmationStatus", "createdAt", "updatedAt"]
+    },
+    "StaffUser": {
+      "title": "StaffUser",
+      "description": "Role-based access control profile for Al Goroob staff.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 160 },
+        "displayName": { "type": "string", "maxLength": 140 },
+        "role": {
+          "type": "string",
+          "enum": ["super_admin", "administrator", "manager", "sales_agent", "customer_support", "content_editor"]
+        },
+        "active": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "active", "createdAt", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable administrative audit log entry.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string", "maxLength": 128 },
+        "actorEmail": { "type": "string", "maxLength": 160 },
+        "action": { "type": "string", "maxLength": 100 },
+        "targetType": { "type": "string", "maxLength": 80 },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorEmail", "action", "targetType", "targetId", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/business_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/BusinessSettings" },
+      "description": "Company profile, verified contacts, and homepage CMS copy."
+    },
+    "/service_categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/ServiceCategory" },
+      "description": "8 core travel service categories with bilingual metadata."
+    },
+    "/catalog_items/{itemId}": {
+      "schema": { "$ref": "#/entities/CatalogItem" },
+      "description": "Admin-managed holiday packages, hotels, destinations, cars, cruises, visas, insurance, and offers."
+    },
+    "/faqs/{faqId}": {
+      "schema": { "$ref": "#/entities/FaqItem" },
+      "description": "Bilingual FAQ items for the public website."
+    },
+    "/media_assets/{assetId}": {
+      "schema": { "$ref": "#/entities/MediaAsset" },
+      "description": "Media library metadata and bilingual alt text."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Customer travel inquiries containing PII, restricted to verified staff."
+    },
+    "/inquiries/{inquiryId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/InquiryNote" },
+      "description": "Staff notes and communication history for an inquiry."
+    },
+    "/inquiry_status_public/{referenceNumber}": {
+      "schema": { "$ref": "#/entities/InquiryPublicStatus" },
+      "description": "PII-free public lookup projection for tracking inquiry status by reference number."
+    },
+    "/customers/{customerId}": {
+      "schema": { "$ref": "#/entities/Customer" },
+      "description": "Staff-managed customer directory."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Staff-managed booking requests converted from inquiries."
+    },
+    "/staff_users/{uid}": {
+      "schema": { "$ref": "#/entities/StaffUser" },
+      "description": "Staff RBAC roles and active status."
+    },
+    "/audit_logs/{logId}": {
+      "schema": { "$ref": "#/entities/AuditLog" },
+      "description": "Immutable administrative action log."
+    }
+  }
+}

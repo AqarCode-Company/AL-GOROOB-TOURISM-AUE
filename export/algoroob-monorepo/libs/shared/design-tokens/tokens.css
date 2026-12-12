@@ -1,0 +1,12 @@
+:root {
+  --ag-navy: #10243A;
+  --ag-ocean: #163B55;
+  --ag-ivory: #F7F4ED;
+  --ag-sand-gold: #C6A36A;
+  --ag-teal: #527F83;
+  --ag-charcoal: #252B31;
+  --ag-white: #FFFFFF;
+  --ag-font-en: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --ag-font-ar: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --ag-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}

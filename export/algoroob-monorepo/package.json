@@ -1,0 +1,36 @@
+{
+  "name": "al-goroob-tourism-platform",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "serve:website": "nx serve website",
+    "serve:dashboard": "nx serve dashboard",
+    "build:all": "nx run-many --target=build --all",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@angular/animations": "^22.0.0",
+    "@angular/cdk": "^22.0.0",
+    "@angular/common": "^22.0.0",
+    "@angular/compiler": "^22.0.0",
+    "@angular/core": "^22.0.0",
+    "@angular/forms": "^22.0.0",
+    "@angular/platform-browser": "^22.0.0",
+    "@angular/platform-server": "^22.0.0",
+    "@angular/router": "^22.0.0",
+    "@angular/ssr": "^22.0.0",
+    "@jsverse/transloco": "^7.5.0",
+    "gsap": "^3.12.7",
+    "lucide-angular": "^0.480.0",
+    "rxjs": "^7.8.1",
+    "zod": "^3.24.0"
+  },
+  "devDependencies": {
+    "@angular/cli": "^22.0.0",
+    "@playwright/test": "^1.50.0",
+    "@tailwindcss/postcss": "^4.1.0",
+    "nx": "^20.5.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.8.0"
+  }
+}
