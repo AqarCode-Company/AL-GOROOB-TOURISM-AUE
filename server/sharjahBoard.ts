@@ -3,6 +3,9 @@
 // Nothing here invents data: a flight that is not on the board is reported as
 // not on the board.
 
+import https from 'node:https';
+import zlib from 'node:zlib';
+
 export const SHJ_BOARD_URLS = {
   arrivals: 'https://www.sharjahairport.ae/en/traveller/flight-information/passenger-arrivals/',
   departures: 'https://www.sharjahairport.ae/en/traveller/flight-information/passenger-departures/',
@@ -126,6 +129,65 @@ const PAGE_TTL_MS = 45_000;
 const pageCache = new Map<ShjDirection, { expiresAt: number; html: string }>();
 const inFlight = new Map<ShjDirection, Promise<string>>();
 
+/**
+ * Plain GET with the lenient HTTP parser. The airport's pages carry a malformed
+ * Content-Security-Policy header (stray whitespace) that strict parsers reject,
+ * which is what made the deployed function fail while the page loads fine in a
+ * browser and in curl.
+ */
+function requestHtml(url: string, redirectsLeft = 3): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const target = new URL(url);
+    const req = https.request(
+      {
+        hostname: target.hostname,
+        path: `${target.pathname}${target.search}`,
+        method: 'GET',
+        headers: {
+          'user-agent': USER_AGENT,
+          accept: 'text/html,application/xhtml+xml',
+          'accept-encoding': 'identity',
+          connection: 'close',
+        },
+        insecureHTTPParser: true,
+        timeout: 25_000,
+      },
+      (res) => {
+        const status = res.statusCode ?? 0;
+        if (status >= 300 && status < 400 && res.headers.location && redirectsLeft > 0) {
+          res.resume();
+          resolve(requestHtml(new URL(res.headers.location, url).toString(), redirectsLeft - 1));
+          return;
+        }
+        if (status < 200 || status >= 300) {
+          res.resume();
+          reject(new Error(`Sharjah Airport board answered ${status}`));
+          return;
+        }
+        const chunks: Buffer[] = [];
+        res.on('data', (chunk: Buffer) => chunks.push(chunk));
+        res.on('error', reject);
+        res.on('end', () => {
+          const body = Buffer.concat(chunks);
+          const encoding = String(res.headers['content-encoding'] ?? '');
+          try {
+            resolve(
+              encoding.includes('gzip')
+                ? zlib.gunzipSync(body).toString('utf8')
+                : body.toString('utf8'),
+            );
+          } catch (error) {
+            reject(error);
+          }
+        });
+      },
+    );
+    req.on('timeout', () => req.destroy(new Error('Sharjah Airport board timed out')));
+    req.on('error', reject);
+    req.end();
+  });
+}
+
 async function fetchBoardHtml(direction: ShjDirection): Promise<string> {
   const cached = pageCache.get(direction);
   if (cached && cached.expiresAt > Date.now()) {
@@ -138,15 +200,23 @@ async function fetchBoardHtml(direction: ShjDirection): Promise<string> {
   }
 
   const task = (async () => {
-    const response = await fetch(SHJ_BOARD_URLS[direction], {
-      headers: { 'user-agent': USER_AGENT, accept: 'text/html' },
-      signal: AbortSignal.timeout(25_000),
-      cache: 'no-store',
-    });
-    if (!response.ok) {
-      throw new Error(`Sharjah Airport ${direction} board answered ${response.status}`);
+    let html: string;
+    try {
+      html = await requestHtml(SHJ_BOARD_URLS[direction]);
+    } catch (strictError) {
+      // Node's fetch parser rejects the airport's malformed Content-Security-Policy
+      // header; the lenient parser tolerates it, so try that before giving up.
+      html = await fetch(SHJ_BOARD_URLS[direction], {
+        headers: { 'user-agent': USER_AGENT, accept: 'text/html' },
+        signal: AbortSignal.timeout(25_000),
+        cache: 'no-store',
+      }).then(async (response) => {
+        if (!response.ok) {
+          throw new Error(`Sharjah Airport board answered ${response.status} (${String(strictError)})`);
+        }
+        return response.text();
+      });
     }
-    const html = await response.text();
     pageCache.set(direction, { expiresAt: Date.now() + PAGE_TTL_MS, html });
     return html;
   })();
