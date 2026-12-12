@@ -1,0 +1,17 @@
+# Builds the image with the browser-side Maps key baked in.
+#   gcloud builds submit --config cloudbuild.yaml \
+#     --substitutions=_IMAGE=REGION-docker.pkg.dev/PROJECT/REPO/SERVICE:TAG,_VITE_GOOGLE_MAPS_API_KEY=...
+substitutions:
+  _IMAGE: ""
+  _VITE_GOOGLE_MAPS_API_KEY: ""
+
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - --build-arg=VITE_GOOGLE_MAPS_API_KEY=${_VITE_GOOGLE_MAPS_API_KEY}
+      - --tag=${_IMAGE}
+      - .
+
+images:
+  - ${_IMAGE}

@@ -568,7 +568,7 @@ async function createApp() {
     });
     app.use(vite.middlewares);
   } else {
-    const distDir = path.resolve(__dirname, 'dist');
+    const distDir = path.resolve(__dirname, '..', 'dist');
     const indexPath = path.join(distDir, 'index.html');
     app.use(express.static(distDir));
     app.get('*', (_req: Request, res: Response) => {
